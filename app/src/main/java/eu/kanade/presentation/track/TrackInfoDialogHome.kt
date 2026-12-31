@@ -1,8 +1,6 @@
 package eu.kanade.presentation.track
 
 import androidx.compose.animation.animateContentSize
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -20,19 +18,17 @@ import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -42,7 +38,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.tooling.preview.PreviewParameter
@@ -57,10 +53,15 @@ import eu.kanade.tachiyomi.util.system.copyToClipboard
 import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.toJavaLocalDate
 import mihon.icons.materialsymbols.MaterialSymbols
+import mihon.icons.materialsymbols.rounded.Add
 import mihon.icons.materialsymbols.rounded.MoreVert
 import mihon.icons.materialsymbols.roundedfilled.VisibilityOff
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.LocalSheetOpened
+import tachiyomi.presentation.core.components.SettingsItemsPaddings
+import tachiyomi.presentation.core.components.SheetButton
+import tachiyomi.presentation.core.components.SheetButtonDefaults
+import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
 import java.time.format.DateTimeFormatter
 
@@ -85,7 +86,8 @@ fun TrackInfoDialogHome(
             .then(if (LocalSheetOpened.current) Modifier.animateContentSize() else Modifier)
             .fillMaxWidth()
             .verticalScroll(rememberScrollState())
-            .padding(16.dp)
+            .padding(horizontal = SettingsItemsPaddings.Horizontal)
+            .padding(bottom = MaterialTheme.padding.large)
             .windowInsetsPadding(WindowInsets.systemBars),
         verticalArrangement = Arrangement.spacedBy(24.dp),
     ) {
@@ -206,18 +208,17 @@ private fun TrackInfoItem(
                             context.copyToClipboard(title, title)
                         },
                     )
-                    .padding(start = 16.dp),
+                    .padding(horizontal = MaterialTheme.padding.medium),
                 contentAlignment = Alignment.CenterStart,
             ) {
                 Text(
                     text = title,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.titleMediumEmphasized,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
             }
-            VerticalDivider()
             TrackInfoItemMenu(
                 onOpenInBrowser = onOpenInBrowser,
                 onRemoved = onRemoved,
@@ -227,85 +228,104 @@ private fun TrackInfoItem(
             )
         }
 
-        Box(
+        Column(
             modifier = Modifier
                 .padding(top = 12.dp)
-                .clip(MaterialTheme.shapes.medium)
-                .background(MaterialTheme.colorScheme.surfaceContainerHighest)
-                .padding(8.dp)
-                .clip(RoundedCornerShape(6.dp)),
+                .clip(MaterialTheme.shapes.large),
+            verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
         ) {
-            Column {
-                Row(modifier = Modifier.height(IntrinsicSize.Min)) {
+            // Three columns are too narrow for the words once the text is enlarged
+            val statusOnOwnRow = LocalDensity.current.fontScale > 1.1f
+            if (statusOnOwnRow) {
+                TrackDetailsItem(
+                    modifier = Modifier.fillMaxWidth(),
+                    label = stringResource(MR.strings.status),
+                    text = status?.let { stringResource(it) } ?: "",
+                    onClick = onStatusClick,
+                )
+            }
+            Row(
+                modifier = Modifier.height(IntrinsicSize.Min),
+                horizontalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
+            ) {
+                if (!statusOnOwnRow) {
                     TrackDetailsItem(
                         modifier = Modifier.weight(1f),
+                        label = stringResource(MR.strings.status),
                         text = status?.let { stringResource(it) } ?: "",
                         onClick = onStatusClick,
                     )
-                    VerticalDivider()
+                }
+                TrackDetailsItem(
+                    modifier = Modifier.weight(1f),
+                    label = stringResource(MR.strings.chapters),
+                    text = chapters,
+                    onClick = onChaptersClick,
+                )
+                if (onScoreClick != null) {
                     TrackDetailsItem(
                         modifier = Modifier.weight(1f),
-                        text = chapters,
-                        onClick = onChaptersClick,
+                        label = stringResource(MR.strings.score),
+                        text = score,
+                        onClick = onScoreClick,
                     )
-                    if (onScoreClick != null) {
-                        VerticalDivider()
-                        TrackDetailsItem(
-                            modifier = Modifier.weight(1f),
-                            text = score,
-                            placeholder = stringResource(MR.strings.score),
-                            onClick = onScoreClick,
-                        )
-                    }
                 }
+            }
 
-                if (onStartDateClick != null && onEndDateClick != null) {
-                    HorizontalDivider()
-                    Row(modifier = Modifier.height(IntrinsicSize.Min)) {
-                        TrackDetailsItem(
-                            modifier = Modifier.weight(1F),
-                            text = startDate,
-                            placeholder = stringResource(MR.strings.track_started_reading_date),
-                            onClick = onStartDateClick,
-                        )
-                        VerticalDivider()
-                        TrackDetailsItem(
-                            modifier = Modifier.weight(1F),
-                            text = endDate,
-                            placeholder = stringResource(MR.strings.track_finished_reading_date),
-                            onClick = onEndDateClick,
-                        )
-                    }
+            if (onStartDateClick != null && onEndDateClick != null) {
+                Row(
+                    modifier = Modifier.height(IntrinsicSize.Min),
+                    horizontalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
+                ) {
+                    TrackDetailsItem(
+                        modifier = Modifier.weight(1f),
+                        label = stringResource(MR.strings.track_started_reading_date),
+                        text = startDate,
+                        onClick = onStartDateClick,
+                    )
+                    TrackDetailsItem(
+                        modifier = Modifier.weight(1f),
+                        label = stringResource(MR.strings.track_finished_reading_date),
+                        text = endDate,
+                        onClick = onEndDateClick,
+                    )
                 }
             }
         }
     }
 }
 
-private const val UNSET_TEXT_ALPHA = 0.5F
+private const val UNSET_TEXT = "–"
 
 @Composable
 private fun TrackDetailsItem(
+    label: String,
     text: String?,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    placeholder: String = "",
 ) {
-    Box(
-        modifier = modifier
-            .clickable(onClick = onClick)
-            .fillMaxHeight()
-            .padding(12.dp),
-        contentAlignment = Alignment.Center,
+    Surface(
+        onClick = onClick,
+        modifier = modifier.fillMaxHeight(),
+        shape = MaterialTheme.shapes.extraSmall,
+        color = MaterialTheme.colorScheme.surfaceContainerHighest,
+        contentColor = MaterialTheme.colorScheme.onSurface,
     ) {
-        Text(
-            text = text ?: placeholder,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            style = MaterialTheme.typography.bodyMedium,
-            textAlign = TextAlign.Center,
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (text == null) UNSET_TEXT_ALPHA else 1f),
-        )
+        Column(
+            modifier = Modifier.padding(12.dp),
+        ) {
+            Text(
+                text = label,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.labelMedium,
+            )
+            Text(
+                text = text ?: UNSET_TEXT,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                style = MaterialTheme.typography.titleMedium,
+            )
+        }
     }
 }
 
@@ -318,14 +338,15 @@ private fun TrackInfoItemEmpty(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         TrackLogoIcon(tracker)
-        TextButton(
+        SheetButton(
+            text = stringResource(MR.strings.add_tracking),
             onClick = onNewSearch,
             modifier = Modifier
                 .padding(start = 16.dp)
                 .weight(1f),
-        ) {
-            Text(text = stringResource(MR.strings.add_tracking))
-        }
+            icon = MaterialSymbols.Rounded.Add,
+            colors = SheetButtonDefaults.tonalColors(),
+        )
     }
 }
 
@@ -339,7 +360,10 @@ private fun TrackInfoItemMenu(
 ) {
     var expanded by remember { mutableStateOf(false) }
     Box(modifier = Modifier.wrapContentSize(Alignment.TopStart)) {
-        IconButton(onClick = { expanded = true }) {
+        FilledTonalIconButton(
+            onClick = { expanded = true },
+            shapes = IconButtonDefaults.shapes(),
+        ) {
             Icon(
                 imageVector = MaterialSymbols.Rounded.MoreVert,
                 contentDescription = stringResource(MR.strings.label_more),

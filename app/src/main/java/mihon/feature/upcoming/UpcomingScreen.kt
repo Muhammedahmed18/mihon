@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -26,6 +25,7 @@ import mihon.core.navigation.LocalNavigator
 import mihon.core.navigation.MangaRoute
 import tachiyomi.core.common.preference.TriState
 import tachiyomi.i18n.MR
+import tachiyomi.presentation.core.components.SettingsItemGroup
 import tachiyomi.presentation.core.components.SettingsItemsPaddings
 import tachiyomi.presentation.core.components.TriStateItem
 import tachiyomi.presentation.core.components.material.padding
@@ -67,13 +67,11 @@ private fun ColumnScope.CategoryFilterSheet(
         stringResource(MR.strings.pref_filter_upcoming_categories_details),
         modifier = Modifier
             .fillMaxWidth()
-            .padding(
-                horizontal = SettingsItemsPaddings.Horizontal,
-                vertical = SettingsItemsPaddings.Vertical,
-            ),
+            .padding(horizontal = SettingsItemsPaddings.Horizontal + MaterialTheme.padding.extraSmall)
+            .padding(bottom = 12.dp),
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        style = MaterialTheme.typography.bodyMedium,
     )
-
-    HorizontalDivider(modifier = Modifier.padding(MaterialTheme.padding.extraSmall))
 
     val allCategories by viewModel.getCategories.subscribe().collectAsState(initial = emptyList())
 
@@ -95,7 +93,7 @@ private fun ColumnScope.CategoryFilterSheet(
         }.toMutableStateList()
     }
 
-    Column {
+    SettingsItemGroup {
         allCategories.fastForEachIndexed { idx, category ->
             val state = selected[idx]
             TriStateItem(

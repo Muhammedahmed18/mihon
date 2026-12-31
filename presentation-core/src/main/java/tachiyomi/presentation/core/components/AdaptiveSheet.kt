@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.ModalBottomSheetProperties
@@ -83,14 +84,17 @@ fun AdaptiveSheet(
                         .padding(vertical = 16.dp)
                         .then(modifier),
                     shape = MaterialTheme.shapes.extraLarge,
-                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    color = MaterialTheme.colorScheme.surfaceContainer,
+                    contentColor = MaterialTheme.colorScheme.onSurface,
                     content = {
                         BackHandler(
                             enabled =
                             enableImplicitDismiss && remember { derivedStateOf { alpha.targetValue > 0f } }.value,
                             onBack = internalOnDismissRequest,
                         )
-                        content()
+                        Box(modifier = Modifier.padding(top = NoHandleTopPadding)) {
+                            content()
+                        }
                     },
                 )
 
@@ -109,21 +113,35 @@ fun AdaptiveSheet(
             sheetState = sheetState,
             sheetMaxWidth = 460.dp,
             sheetGesturesEnabled = enableImplicitDismiss,
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-            dragHandle = null,
+            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+            // Some themes use the same color for surfaceContainer and surfaceVariant, which would pick the latter's
+            contentColor = MaterialTheme.colorScheme.onSurface,
+            dragHandle = if (enableImplicitDismiss) {
+                { BottomSheetDefaults.DragHandle() }
+            } else {
+                null
+            },
             properties = ModalBottomSheetProperties(
                 shouldDismissOnBackPress = enableImplicitDismiss,
                 shouldDismissOnClickOutside = enableImplicitDismiss,
             ),
         ) {
             CompositionLocalProvider(LocalSheetOpened provides (sheetState.currentValue == SheetValue.Expanded)) {
-                Box(modifier = modifier) {
+                Box(
+                    modifier = modifier
+                        .padding(top = if (enableImplicitDismiss) 0.dp else NoHandleTopPadding),
+                ) {
                     content()
                 }
             }
         }
     }
 }
+
+/** Height that [BottomSheetDefaults.DragHandle] takes above the sheet's content. */
+val SheetDragHandleHeight = 48.dp
+
+private val NoHandleTopPadding = 24.dp
 
 private val dialogProperties = DialogProperties(
     usePlatformDefaultWidth = false,

@@ -6,20 +6,10 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
@@ -31,11 +21,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLocale
-import androidx.compose.ui.text.style.TextAlign
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
@@ -111,9 +99,9 @@ import tachiyomi.domain.track.interactor.GetTracks
 import tachiyomi.domain.track.model.Track
 import tachiyomi.domain.track.model.TrackDate
 import tachiyomi.i18n.MR
-import tachiyomi.presentation.core.components.LabeledCheckbox
-import tachiyomi.presentation.core.components.material.AlertDialogContent
-import tachiyomi.presentation.core.components.material.padding
+import tachiyomi.presentation.core.components.CheckboxItem
+import tachiyomi.presentation.core.components.SettingsItemGroup
+import tachiyomi.presentation.core.components.SheetConfirmation
 import tachiyomi.presentation.core.i18n.stringResource
 import kotlin.time.Clock
 
@@ -711,52 +699,23 @@ fun TrackDateRemoverScreen(
     val viewModel = assistedMetroViewModel<TrackDateRemoverViewModel, TrackDateRemoverViewModel.Factory> {
         create(track = track, trackerId = serviceId, start = start)
     }
-    AlertDialogContent(
+    val serviceName = viewModel.getServiceName()
+    SheetConfirmation(
+        icon = MaterialSymbols.RoundedFilled.Delete,
+        title = stringResource(MR.strings.track_remove_date_conf_title),
+        text = if (start) {
+            stringResource(MR.strings.track_remove_start_date_conf_text, serviceName)
+        } else {
+            stringResource(MR.strings.track_remove_finish_date_conf_text, serviceName)
+        },
+        confirmText = stringResource(MR.strings.action_remove),
+        onConfirm = {
+            viewModel.removeDate()
+            navigator.popTo { it is TrackInfoDialogHomeRoute }
+        },
+        dismissText = stringResource(MR.strings.action_cancel),
+        onDismiss = navigator::pop,
         modifier = Modifier.windowInsetsPadding(WindowInsets.systemBars),
-        icon = {
-            Icon(
-                imageVector = MaterialSymbols.RoundedFilled.Delete,
-                contentDescription = null,
-            )
-        },
-        title = {
-            Text(
-                text = stringResource(MR.strings.track_remove_date_conf_title),
-                textAlign = TextAlign.Center,
-            )
-        },
-        text = {
-            val serviceName = viewModel.getServiceName()
-            Text(
-                text = if (start) {
-                    stringResource(MR.strings.track_remove_start_date_conf_text, serviceName)
-                } else {
-                    stringResource(MR.strings.track_remove_finish_date_conf_text, serviceName)
-                },
-            )
-        },
-        buttons = {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small, Alignment.End),
-            ) {
-                TextButton(onClick = navigator::pop) {
-                    Text(text = stringResource(MR.strings.action_cancel))
-                }
-                FilledTonalButton(
-                    onClick = {
-                        viewModel.removeDate()
-                        navigator.popTo { it is TrackInfoDialogHomeRoute }
-                    },
-                    colors = ButtonDefaults.filledTonalButtonColors(
-                        containerColor = MaterialTheme.colorScheme.errorContainer,
-                        contentColor = MaterialTheme.colorScheme.onErrorContainer,
-                    ),
-                ) {
-                    Text(text = stringResource(MR.strings.action_remove))
-                }
-            }
-        },
     )
 }
 
@@ -950,64 +909,30 @@ fun TrackerRemoveScreen(
     }
     val serviceName = viewModel.getName()
     var removeRemoteTrack by remember { mutableStateOf(false) }
-    AlertDialogContent(
+    SheetConfirmation(
+        icon = MaterialSymbols.RoundedFilled.Delete,
+        title = stringResource(MR.strings.track_delete_title, serviceName),
+        text = stringResource(MR.strings.track_delete_text, serviceName),
+        confirmText = stringResource(MR.strings.action_ok),
+        onConfirm = {
+            viewModel.unregisterTracking(serviceId)
+            if (removeRemoteTrack) viewModel.deleteMangaFromService()
+            navigator.pop()
+        },
+        dismissText = stringResource(MR.strings.action_cancel),
+        onDismiss = navigator::pop,
         modifier = Modifier.windowInsetsPadding(WindowInsets.systemBars),
-        icon = {
-            Icon(
-                imageVector = MaterialSymbols.RoundedFilled.Delete,
-                contentDescription = null,
-            )
-        },
-        title = {
-            Text(
-                text = stringResource(MR.strings.track_delete_title, serviceName),
-                textAlign = TextAlign.Center,
-            )
-        },
-        text = {
-            Column(
-                verticalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
-            ) {
-                Text(
-                    text = stringResource(MR.strings.track_delete_text, serviceName),
+    ) {
+        if (viewModel.isDeletable()) {
+            SettingsItemGroup {
+                CheckboxItem(
+                    label = stringResource(MR.strings.track_delete_remote_text, serviceName),
+                    checked = removeRemoteTrack,
+                    onClick = { removeRemoteTrack = !removeRemoteTrack },
                 )
-
-                if (viewModel.isDeletable()) {
-                    LabeledCheckbox(
-                        label = stringResource(MR.strings.track_delete_remote_text, serviceName),
-                        checked = removeRemoteTrack,
-                        onCheckedChange = { removeRemoteTrack = it },
-                    )
-                }
             }
-        },
-        buttons = {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(
-                    MaterialTheme.padding.small,
-                    Alignment.End,
-                ),
-            ) {
-                TextButton(onClick = navigator::pop) {
-                    Text(text = stringResource(MR.strings.action_cancel))
-                }
-                FilledTonalButton(
-                    onClick = {
-                        viewModel.unregisterTracking(serviceId)
-                        if (removeRemoteTrack) viewModel.deleteMangaFromService()
-                        navigator.pop()
-                    },
-                    colors = ButtonDefaults.filledTonalButtonColors(
-                        containerColor = MaterialTheme.colorScheme.errorContainer,
-                        contentColor = MaterialTheme.colorScheme.onErrorContainer,
-                    ),
-                ) {
-                    Text(text = stringResource(MR.strings.action_ok))
-                }
-            }
-        },
-    )
+        }
+    }
 }
 
 @AssistedInject

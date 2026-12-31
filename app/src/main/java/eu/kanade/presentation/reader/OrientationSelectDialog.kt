@@ -55,6 +55,7 @@ private fun DialogContent(
     var selected by remember { mutableStateOf(orientation) }
 
     ModeSelectionDialog(
+        title = stringResource(MR.strings.rotation_type),
         onUseDefault = {
             onChangeOrientation(
                 ReaderOrientation.DEFAULT,
@@ -62,7 +63,7 @@ private fun DialogContent(
         }.takeIf { orientation != ReaderOrientation.DEFAULT },
         onApply = { onChangeOrientation(selected) },
     ) {
-        SettingsIconGrid(MR.strings.rotation_type) {
+        SettingsIconGrid(modifier = Modifier.weight(1f, fill = false)) {
             items(ReaderOrientationsWithoutDefault) { mode ->
                 IconToggleButton(
                     checked = mode == selected,

@@ -1,9 +1,17 @@
 package eu.kanade.presentation.reader
 
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -12,7 +20,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import eu.kanade.presentation.components.AdaptiveSheet
 import mihon.icons.materialsymbols.MaterialSymbols
@@ -21,7 +34,7 @@ import mihon.icons.materialsymbols.rounded.Photo
 import mihon.icons.materialsymbols.rounded.Save
 import mihon.icons.materialsymbols.rounded.Share
 import tachiyomi.i18n.MR
-import tachiyomi.presentation.core.components.ActionButton
+import tachiyomi.presentation.core.components.SettingsItemsPaddings
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -35,17 +48,22 @@ fun ReaderPageActionsDialog(
     var showSetCoverDialog by remember { mutableStateOf(false) }
 
     AdaptiveSheet(onDismissRequest = onDismissRequest) {
-        Row(
-            modifier = Modifier.padding(vertical = 16.dp),
+        FlowRow(
+            modifier = Modifier
+                .padding(horizontal = SettingsItemsPaddings.Horizontal)
+                .padding(bottom = MaterialTheme.padding.large),
             horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
+            verticalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
+            // Four columns are too narrow for the words once the text is enlarged
+            maxItemsInEachRow = if (LocalDensity.current.fontScale > 1.3f) 2 else 4,
         ) {
-            ActionButton(
+            PageAction(
                 modifier = Modifier.weight(1f),
                 title = stringResource(MR.strings.set_as_cover),
                 icon = MaterialSymbols.Rounded.Photo,
                 onClick = { showSetCoverDialog = true },
             )
-            ActionButton(
+            PageAction(
                 modifier = Modifier.weight(1f),
                 title = stringResource(MR.strings.action_copy_to_clipboard),
                 icon = MaterialSymbols.Rounded.ContentCopy,
@@ -54,7 +72,7 @@ fun ReaderPageActionsDialog(
                     onDismissRequest()
                 },
             )
-            ActionButton(
+            PageAction(
                 modifier = Modifier.weight(1f),
                 title = stringResource(MR.strings.action_share),
                 icon = MaterialSymbols.Rounded.Share,
@@ -63,7 +81,7 @@ fun ReaderPageActionsDialog(
                     onDismissRequest()
                 },
             )
-            ActionButton(
+            PageAction(
                 modifier = Modifier.weight(1f),
                 title = stringResource(MR.strings.action_save),
                 icon = MaterialSymbols.Rounded.Save,
@@ -82,6 +100,48 @@ fun ReaderPageActionsDialog(
                 showSetCoverDialog = false
             },
             onDismiss = { showSetCoverDialog = false },
+        )
+    }
+}
+
+@Composable
+private fun PageAction(
+    title: String,
+    icon: ImageVector,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val interactionSource = remember { MutableInteractionSource() }
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        FilledTonalIconButton(
+            onClick = onClick,
+            shapes = IconButtonDefaults.shapes(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(64.dp),
+            interactionSource = interactionSource,
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = title,
+            )
+        }
+        Text(
+            text = title,
+            // The label can be tapped too, but the button already announces it
+            modifier = Modifier
+                .clickable(
+                    interactionSource = interactionSource,
+                    indication = null,
+                    onClick = onClick,
+                )
+                .clearAndSetSemantics {},
+            style = MaterialTheme.typography.labelLarge,
+            textAlign = TextAlign.Center,
         )
     }
 }

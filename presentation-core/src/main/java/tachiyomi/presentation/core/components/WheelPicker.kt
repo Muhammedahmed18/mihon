@@ -59,6 +59,7 @@ fun WheelNumberPicker(
     modifier: Modifier = Modifier,
     startIndex: Int = 0,
     size: DpSize = DpSize(128.dp, 128.dp),
+    textStyle: TextStyle = MaterialTheme.typography.titleMedium,
     onSelectionChanged: (index: Int) -> Unit = {},
     backgroundContent: (@Composable (size: DpSize) -> Unit)? = {
         WheelPickerDefaults.Background(size = it)
@@ -69,11 +70,12 @@ fun WheelNumberPicker(
         startIndex = startIndex,
         items = items,
         size = size,
+        textStyle = textStyle,
         onSelectionChanged = onSelectionChanged,
         manualInputType = KeyboardType.Number,
         backgroundContent = backgroundContent,
     ) {
-        WheelPickerDefaults.Item(text = "$it")
+        WheelPickerDefaults.Item(text = "$it", style = textStyle)
     }
 }
 
@@ -83,6 +85,7 @@ fun WheelTextPicker(
     modifier: Modifier = Modifier,
     startIndex: Int = 0,
     size: DpSize = DpSize(128.dp, 128.dp),
+    textStyle: TextStyle = MaterialTheme.typography.titleMedium,
     onSelectionChanged: (index: Int) -> Unit = {},
     backgroundContent: (@Composable (size: DpSize) -> Unit)? = {
         WheelPickerDefaults.Background(size = it)
@@ -93,10 +96,11 @@ fun WheelTextPicker(
         startIndex = startIndex,
         items = items,
         size = size,
+        textStyle = textStyle,
         onSelectionChanged = onSelectionChanged,
         backgroundContent = backgroundContent,
     ) {
-        WheelPickerDefaults.Item(text = it)
+        WheelPickerDefaults.Item(text = it, style = textStyle)
     }
 }
 
@@ -106,6 +110,7 @@ private fun <T> WheelPicker(
     modifier: Modifier = Modifier,
     startIndex: Int = 0,
     size: DpSize = DpSize(128.dp, 128.dp),
+    textStyle: TextStyle = MaterialTheme.typography.titleMedium,
     onSelectionChanged: (index: Int) -> Unit = {},
     manualInputType: KeyboardType? = null,
     backgroundContent: (@Composable (size: DpSize) -> Unit)? = {
@@ -173,7 +178,7 @@ private fun <T> WheelPicker(
                     keyboardType = manualInputType!!,
                     imeAction = ImeAction.Done,
                 ),
-                textStyle = MaterialTheme.typography.titleMedium +
+                textStyle = textStyle +
                     TextStyle(
                         color = MaterialTheme.colorScheme.onSurface,
                         textAlign = TextAlign.Center,
@@ -263,10 +268,10 @@ object WheelPickerDefaults {
     }
 
     @Composable
-    fun Item(text: String) {
+    fun Item(text: String, style: TextStyle = MaterialTheme.typography.titleMedium) {
         Text(
             text = text,
-            style = MaterialTheme.typography.titleMedium,
+            style = style,
             maxLines = 1,
         )
     }

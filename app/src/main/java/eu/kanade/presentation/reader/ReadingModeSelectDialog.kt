@@ -55,10 +55,11 @@ private fun DialogContent(
     var selected by remember { mutableStateOf(readingMode) }
 
     ModeSelectionDialog(
+        title = stringResource(MR.strings.pref_category_reading_mode),
         onUseDefault = { onChangeReadingMode(ReadingMode.DEFAULT) }.takeIf { readingMode != ReadingMode.DEFAULT },
         onApply = { onChangeReadingMode(selected) },
     ) {
-        SettingsIconGrid(MR.strings.pref_category_reading_mode) {
+        SettingsIconGrid(modifier = Modifier.weight(1f, fill = false)) {
             items(ReadingModesWithoutDefault) { mode ->
                 IconToggleButton(
                     checked = mode == selected,

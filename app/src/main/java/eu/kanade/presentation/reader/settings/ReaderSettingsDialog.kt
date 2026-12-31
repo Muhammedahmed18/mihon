@@ -16,6 +16,7 @@ import eu.kanade.presentation.components.TabbedDialog
 import eu.kanade.presentation.components.TabbedDialogPaddings
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderSettingsViewModel
 import tachiyomi.i18n.MR
+import tachiyomi.presentation.core.components.SheetDragHandleHeight
 import tachiyomi.presentation.core.i18n.stringResource
 
 @Composable
@@ -34,7 +35,7 @@ fun ReaderSettingsDialog(
 
     BoxWithConstraints {
         TabbedDialog(
-            modifier = Modifier.heightIn(max = maxHeight * 0.75f),
+            modifier = Modifier.heightIn(max = maxHeight * 0.75f - SheetDragHandleHeight),
             onDismissRequest = {
                 onDismissRequest()
                 onShowMenus()

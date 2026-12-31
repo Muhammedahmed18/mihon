@@ -1,10 +1,8 @@
 package eu.kanade.presentation.manga
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -12,8 +10,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -21,21 +18,23 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import eu.kanade.domain.manga.model.downloadedFilter
 import eu.kanade.presentation.components.TabbedDialog
 import eu.kanade.presentation.components.TabbedDialogPaddings
 import mihon.icons.materialsymbols.MaterialSymbols
+import mihon.icons.materialsymbols.automirroredrounded.ArrowRight
 import mihon.icons.materialsymbols.rounded.Group
 import tachiyomi.core.common.preference.TriState
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.i18n.MR
-import tachiyomi.presentation.core.components.CheckboxItem
 import tachiyomi.presentation.core.components.LabeledCheckbox
 import tachiyomi.presentation.core.components.RadioItem
+import tachiyomi.presentation.core.components.SettingsItemDefaults
+import tachiyomi.presentation.core.components.SettingsItemGroup
 import tachiyomi.presentation.core.components.SortItem
+import tachiyomi.presentation.core.components.SwitchItem
 import tachiyomi.presentation.core.components.TriStateItem
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.theme.active
@@ -138,25 +137,27 @@ private fun ColumnScope.FilterPage(
     scanlatorFilterActive: Boolean,
     onScanlatorFilterClicked: (() -> Unit),
 ) {
-    TriStateItem(
-        label = stringResource(MR.strings.label_downloaded),
-        state = downloadFilter,
-        onClick = onDownloadFilterChanged,
-    )
-    TriStateItem(
-        label = stringResource(MR.strings.action_filter_unread),
-        state = unreadFilter,
-        onClick = onUnreadFilterChanged,
-    )
-    TriStateItem(
-        label = stringResource(MR.strings.action_filter_bookmarked),
-        state = bookmarkedFilter,
-        onClick = onBookmarkedFilterChanged,
-    )
-    ScanlatorFilterItem(
-        active = scanlatorFilterActive,
-        onClick = onScanlatorFilterClicked,
-    )
+    SettingsItemGroup {
+        TriStateItem(
+            label = stringResource(MR.strings.label_downloaded),
+            state = downloadFilter,
+            onClick = onDownloadFilterChanged,
+        )
+        TriStateItem(
+            label = stringResource(MR.strings.action_filter_unread),
+            state = unreadFilter,
+            onClick = onUnreadFilterChanged,
+        )
+        TriStateItem(
+            label = stringResource(MR.strings.action_filter_bookmarked),
+            state = bookmarkedFilter,
+            onClick = onBookmarkedFilterChanged,
+        )
+        ScanlatorFilterItem(
+            active = scanlatorFilterActive,
+            onClick = onScanlatorFilterClicked,
+        )
+    }
 }
 
 @Composable
@@ -164,27 +165,25 @@ fun ScanlatorFilterItem(
     active: Boolean,
     onClick: () -> Unit,
 ) {
-    Row(
-        modifier = Modifier
-            .clickable(onClick = onClick)
-            .fillMaxWidth()
-            .padding(horizontal = TabbedDialogPaddings.Horizontal, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(24.dp),
+    SegmentedListItem(
+        onClick = onClick,
+        shapes = SettingsItemDefaults.shapes(),
+        modifier = Modifier.fillMaxWidth(),
+        leadingContent = {
+            Icon(
+                imageVector = MaterialSymbols.Rounded.Group,
+                contentDescription = null,
+            )
+        },
+        trailingContent = {
+            Icon(
+                imageVector = MaterialSymbols.AutoMirroredRounded.ArrowRight,
+                contentDescription = null,
+            )
+        },
+        colors = if (active) SettingsItemDefaults.selectedColors() else SettingsItemDefaults.colors(),
     ) {
-        Icon(
-            imageVector = MaterialSymbols.Rounded.Group,
-            contentDescription = null,
-            tint = if (active) {
-                MaterialTheme.colorScheme.active
-            } else {
-                LocalContentColor.current
-            },
-        )
-        Text(
-            text = stringResource(MR.strings.scanlator),
-            style = MaterialTheme.typography.bodyMedium,
-        )
+        Text(text = stringResource(MR.strings.scanlator))
     }
 }
 
@@ -194,17 +193,19 @@ private fun ColumnScope.SortPage(
     sortDescending: Boolean,
     onItemSelected: (Long) -> Unit,
 ) {
-    listOf(
-        MR.strings.sort_by_source to Manga.CHAPTER_SORTING_SOURCE,
-        MR.strings.sort_by_number to Manga.CHAPTER_SORTING_NUMBER,
-        MR.strings.sort_by_upload_date to Manga.CHAPTER_SORTING_UPLOAD_DATE,
-        MR.strings.action_sort_alpha to Manga.CHAPTER_SORTING_ALPHABET,
-    ).forEach { (titleRes, mode) ->
-        SortItem(
-            label = stringResource(titleRes),
-            sortDescending = sortDescending.takeIf { sortingMode == mode },
-            onClick = { onItemSelected(mode) },
-        )
+    SettingsItemGroup {
+        listOf(
+            MR.strings.sort_by_source to Manga.CHAPTER_SORTING_SOURCE,
+            MR.strings.sort_by_number to Manga.CHAPTER_SORTING_NUMBER,
+            MR.strings.sort_by_upload_date to Manga.CHAPTER_SORTING_UPLOAD_DATE,
+            MR.strings.action_sort_alpha to Manga.CHAPTER_SORTING_ALPHABET,
+        ).forEach { (titleRes, mode) ->
+            SortItem(
+                label = stringResource(titleRes),
+                sortDescending = sortDescending.takeIf { sortingMode == mode },
+                onClick = { onItemSelected(mode) },
+            )
+        }
     }
 }
 
@@ -215,22 +216,24 @@ private fun ColumnScope.DisplayPage(
     showChapterThumbnail: Boolean,
     onChapterThumbnailChanged: (Boolean) -> Unit,
 ) {
-    listOf(
-        MR.strings.show_title to Manga.CHAPTER_DISPLAY_NAME,
-        MR.strings.show_chapter_number to Manga.CHAPTER_DISPLAY_NUMBER,
-    ).forEach { (titleRes, mode) ->
-        RadioItem(
-            label = stringResource(titleRes),
-            selected = displayMode == mode,
-            onClick = { onItemSelected(mode) },
+    SettingsItemGroup {
+        listOf(
+            MR.strings.show_title to Manga.CHAPTER_DISPLAY_NAME,
+            MR.strings.show_chapter_number to Manga.CHAPTER_DISPLAY_NUMBER,
+        ).forEach { (titleRes, mode) ->
+            RadioItem(
+                label = stringResource(titleRes),
+                selected = displayMode == mode,
+                onClick = { onItemSelected(mode) },
+            )
+        }
+
+        SwitchItem(
+            label = stringResource(MR.strings.show_chapter_thumbnail),
+            checked = showChapterThumbnail,
+            onClick = { onChapterThumbnailChanged(!showChapterThumbnail) },
         )
     }
-
-    CheckboxItem(
-        label = stringResource(MR.strings.show_chapter_thumbnail),
-        checked = showChapterThumbnail,
-        onClick = { onChapterThumbnailChanged(!showChapterThumbnail) },
-    )
 }
 
 @Composable
