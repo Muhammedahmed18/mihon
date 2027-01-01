@@ -15,3 +15,11 @@ local.properties
 
 # macOS specific files
 .DS_Store
+
+# Build outputs and delivery files
+*.apk
+*.aab
+*.hprof
+mapping.txt
+/commit.md
+/changes.patch
