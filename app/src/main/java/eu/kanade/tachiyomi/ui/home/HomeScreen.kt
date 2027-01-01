@@ -143,7 +143,7 @@ fun HomeScreen() {
     val navigationSuiteType = if (tabletUi) {
         NavigationSuiteType.NavigationRail
     } else {
-        NavigationSuiteType.NavigationBar
+        NavigationSuiteType.ShortNavigationBarCompact
     }
     val navigationSuiteState = rememberNavigationSuiteScaffoldState()
     LaunchedEffect(navigationSuiteState, tabletUi) {
@@ -265,7 +265,7 @@ private fun NavigationSuiteItem(
         label = {
             Text(
                 text = options.title,
-                style = MaterialTheme.typography.labelLarge,
+                style = MaterialTheme.typography.labelMedium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )

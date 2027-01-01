@@ -1,8 +1,10 @@
 package eu.kanade.presentation.more
 
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import eu.kanade.presentation.more.settings.widget.SwitchPreferenceWidget
@@ -22,6 +24,7 @@ import mihon.icons.materialsymbols.roundedfilled.VolunteerActivism
 import tachiyomi.core.common.Constants
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.ScrollbarLazyColumn
+import tachiyomi.presentation.core.components.groupItem
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
@@ -47,10 +50,10 @@ fun MoreScreen(
         ScrollbarLazyColumn(contentPadding = contentPadding) {
             item {
                 LogoHeader(
-                    iconPadding = PaddingValues(vertical = 32.dp),
+                    iconPadding = PaddingValues(top = 20.dp, bottom = 20.dp),
                 )
             }
-            item {
+            groupItem(0, 2) {
                 SwitchPreferenceWidget(
                     title = stringResource(MR.strings.label_downloaded_only),
                     subtitle = stringResource(MR.strings.downloaded_only_summary),
@@ -59,7 +62,7 @@ fun MoreScreen(
                     onCheckedChanged = onDownloadedOnlyChange,
                 )
             }
-            item {
+            groupItem(1, 2) {
                 SwitchPreferenceWidget(
                     title = stringResource(MR.strings.pref_incognito_mode),
                     subtitle = stringResource(MR.strings.pref_incognito_mode_summary),
@@ -69,9 +72,9 @@ fun MoreScreen(
                 )
             }
 
-            item { HorizontalDivider() }
+            item { Spacer(Modifier.height(4.dp)) }
 
-            item {
+            groupItem(0, 4) {
                 val downloadQueueState = downloadQueueStateProvider()
                 TextPreferenceWidget(
                     title = stringResource(MR.strings.label_download_queue),
@@ -100,21 +103,21 @@ fun MoreScreen(
                     onPreferenceClick = onClickDownloadQueue,
                 )
             }
-            item {
+            groupItem(1, 4) {
                 TextPreferenceWidget(
                     title = stringResource(MR.strings.categories),
                     icon = MaterialSymbols.AutoMirroredRounded.Label,
                     onPreferenceClick = onClickCategories,
                 )
             }
-            item {
+            groupItem(2, 4) {
                 TextPreferenceWidget(
                     title = stringResource(MR.strings.label_stats),
                     icon = MaterialSymbols.Rounded.QueryStats,
                     onPreferenceClick = onClickStats,
                 )
             }
-            item {
+            groupItem(3, 4) {
                 TextPreferenceWidget(
                     title = stringResource(MR.strings.label_data_storage),
                     icon = MaterialSymbols.Rounded.Storage,
@@ -122,30 +125,30 @@ fun MoreScreen(
                 )
             }
 
-            item { HorizontalDivider() }
+            item { Spacer(Modifier.height(4.dp)) }
 
-            item {
+            groupItem(0, 4) {
                 TextPreferenceWidget(
                     title = stringResource(MR.strings.label_settings),
                     icon = MaterialSymbols.Rounded.Settings,
                     onPreferenceClick = onClickSettings,
                 )
             }
-            item {
+            groupItem(1, 4) {
                 TextPreferenceWidget(
                     title = stringResource(MR.strings.label_support_us),
                     icon = MaterialSymbols.RoundedFilled.VolunteerActivism,
                     onPreferenceClick = onClickSupport,
                 )
             }
-            item {
+            groupItem(2, 4) {
                 TextPreferenceWidget(
                     title = stringResource(MR.strings.pref_category_about),
                     icon = MaterialSymbols.Rounded.Info,
                     onPreferenceClick = onClickAbout,
                 )
             }
-            item {
+            groupItem(3, 4) {
                 TextPreferenceWidget(
                     title = stringResource(MR.strings.label_help),
                     icon = MaterialSymbols.AutoMirroredRounded.Help,

@@ -2,6 +2,7 @@ package eu.kanade.presentation.category.components
 
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SmallExtendedFloatingActionButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -19,6 +20,8 @@ fun CategoryFloatingActionButton(
     modifier: Modifier = Modifier,
 ) {
     SmallExtendedFloatingActionButton(
+        containerColor = MaterialTheme.colorScheme.primary,
+        contentColor = MaterialTheme.colorScheme.onPrimary,
         text = { Text(text = stringResource(MR.strings.action_add)) },
         icon = { Icon(imageVector = MaterialSymbols.Rounded.Add, contentDescription = null) },
         onClick = onCreate,

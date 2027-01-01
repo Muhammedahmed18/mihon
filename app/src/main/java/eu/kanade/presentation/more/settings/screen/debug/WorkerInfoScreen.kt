@@ -9,6 +9,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -70,6 +71,7 @@ fun WorkerInfoScreen() {
     val running by viewModel.running.collectAsState()
 
     Scaffold(
+        topBarScrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(),
         topBar = {
             AppBar(
                 title = WorkerInfoRoute.TITLE,

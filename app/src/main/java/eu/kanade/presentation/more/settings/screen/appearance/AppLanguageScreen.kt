@@ -2,14 +2,15 @@ package eu.kanade.presentation.more.settings.screen.appearance
 
 import android.content.Context
 import androidx.appcompat.app.AppCompatDelegate
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -18,6 +19,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
 import androidx.core.os.LocaleListCompat
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.tachiyomi.util.system.LocaleHelper
@@ -28,8 +30,11 @@ import org.xmlpull.v1.XmlPullParser
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.R
+import tachiyomi.presentation.core.components.GroupRow
+import tachiyomi.presentation.core.components.groupPosition
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.util.secondaryItemAlpha
 
 @Composable
 fun AppLanguageScreen() {
@@ -51,6 +56,7 @@ fun AppLanguageScreen() {
     }
 
     Scaffold(
+        topBarScrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(),
         topBar = { scrollBehavior ->
             AppBar(
                 title = stringResource(MR.strings.pref_app_language),
@@ -60,29 +66,31 @@ fun AppLanguageScreen() {
         },
     ) { contentPadding ->
         LazyColumn(
-            modifier = Modifier.padding(contentPadding),
+            contentPadding = contentPadding,
         ) {
-            items(langs) {
-                ListItem(
-                    modifier = Modifier.clickable {
-                        currentLanguage = it.langTag
-                    },
-                    trailingContent = {
-                        if (currentLanguage == it.langTag) {
-                            Icon(
-                                imageVector = MaterialSymbols.Rounded.Check,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
+            itemsIndexed(langs) { index, language ->
+                val selected = currentLanguage == language.langTag
+                GroupRow(
+                    position = groupPosition(index, langs.size),
+                    selected = selected,
+                    onClick = { currentLanguage = language.langTag },
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
+                    minHeight = 56.dp,
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(text = language.displayName, style = MaterialTheme.typography.titleMediumEmphasized)
+                        language.localizedDisplayName?.let {
+                            Text(
+                                text = it,
+                                modifier = Modifier.secondaryItemAlpha(),
+                                style = MaterialTheme.typography.bodyMedium,
                             )
                         }
-                    },
-                    supportingContent = {
-                        it.localizedDisplayName?.let {
-                            Text(it)
-                        }
-                    },
-                    content = { Text(it.displayName) },
-                )
+                    }
+                    if (selected) {
+                        Icon(imageVector = MaterialSymbols.Rounded.Check, contentDescription = null)
+                    }
+                }
             }
         }
     }

@@ -6,17 +6,21 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Badge
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.AppBarActions
 import eu.kanade.presentation.components.relativeDateText
@@ -34,7 +38,9 @@ import tachiyomi.core.common.Constants
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.FastScrollLazyColumn
+import tachiyomi.presentation.core.components.LocalGroupPosition
 import tachiyomi.presentation.core.components.TwoPanelBox
+import tachiyomi.presentation.core.components.groupPositionAt
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
@@ -59,8 +65,10 @@ fun UpcomingScreenContent(
         }
     }
     Scaffold(
-        topBar = {
+        topBarScrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(),
+        topBar = { scrollBehavior ->
             UpcomingToolbar(
+                scrollBehavior = scrollBehavior,
                 hasFilters = hasActiveFilters,
                 onClickFilter = onClickFilter,
             )
@@ -95,6 +103,7 @@ fun UpcomingScreenContent(
 
 @Composable
 private fun UpcomingToolbar(
+    scrollBehavior: TopAppBarScrollBehavior,
     hasFilters: Boolean,
     onClickFilter: () -> Unit,
 ) {
@@ -104,6 +113,7 @@ private fun UpcomingToolbar(
     AppBar(
         title = stringResource(MR.strings.label_upcoming),
         navigateUp = navigator::pop,
+        scrollBehavior = scrollBehavior,
         actions = {
             AppBarActions(
                 listOf(
@@ -137,10 +147,9 @@ private fun DateHeading(
             text = relativeDateText(date),
             modifier = Modifier
                 .padding(MaterialTheme.padding.small)
-                .padding(start = MaterialTheme.padding.small),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            fontWeight = FontWeight.SemiBold,
-            style = MaterialTheme.typography.bodyMedium,
+                .padding(start = 16.dp),
+            color = MaterialTheme.colorScheme.primary,
+            style = MaterialTheme.typography.titleSmallEmphasized,
         )
         Badge(
             containerColor = MaterialTheme.colorScheme.primary,
@@ -174,22 +183,25 @@ private fun UpcomingScreenSmallImpl(
                 onClickDay = onClickDay,
             )
         }
-        items(
+        itemsIndexed(
             items = items,
-            key = { it.key },
-            contentType = {
+            key = { _, it -> it.key },
+            contentType = { _, it ->
                 when (it) {
                     is UpcomingUIModel.Header -> "header"
                     is UpcomingUIModel.Item -> "item"
                 }
             },
-        ) { item ->
+        ) { index, item ->
             when (item) {
                 is UpcomingUIModel.Item -> {
-                    UpcomingItem(
-                        upcoming = item.manga,
-                        onClick = { onClickUpcoming(item.manga) },
-                    )
+                    CompositionLocalProvider(
+                        LocalGroupPosition provides items.groupPositionAt(index) {
+                            it is UpcomingUIModel.Item
+                        },
+                    ) {
+                        UpcomingItem(upcoming = item.manga, onClick = { onClickUpcoming(item.manga) })
+                    }
                 }
 
                 is UpcomingUIModel.Header -> {

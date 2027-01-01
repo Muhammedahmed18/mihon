@@ -3,9 +3,10 @@ package eu.kanade.presentation.more.settings.screen.browse.components
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import eu.kanade.presentation.category.components.CategoryFloatingActionButton
@@ -15,6 +16,7 @@ import mihon.domain.extension.model.ExtensionStore
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.Refresh
 import tachiyomi.i18n.MR
+import tachiyomi.presentation.core.components.filledActionColors
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.components.material.topSmallPaddingValues
@@ -35,13 +37,17 @@ fun ExtensionStoresScreen(
 ) {
     val lazyListState = rememberLazyListState()
     Scaffold(
+        topBarScrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(),
         topBar = { scrollBehavior ->
             AppBar(
                 navigateUp = navigateUp,
                 title = stringResource(MR.strings.extensionStores),
                 scrollBehavior = scrollBehavior,
                 actions = {
-                    IconButton(onClick = onClickRefresh) {
+                    FilledIconButton(
+                        onClick = onClickRefresh,
+                        colors = filledActionColors(),
+                    ) {
                         Icon(
                             imageVector = MaterialSymbols.Rounded.Refresh,
                             contentDescription = stringResource(resource = MR.strings.action_webview_refresh),

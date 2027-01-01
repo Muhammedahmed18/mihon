@@ -3,8 +3,9 @@ package eu.kanade.tachiyomi.ui.browse.migration.manga
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.SmallExtendedFloatingActionButton
@@ -30,11 +31,12 @@ import mihon.icons.materialsymbols.automirroredrounded.ArrowForward
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.FastScrollLazyColumn
+import tachiyomi.presentation.core.components.GroupPosition
+import tachiyomi.presentation.core.components.groupPosition
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.EmptyScreen
 import tachiyomi.presentation.core.screens.LoadingScreen
-import tachiyomi.presentation.core.util.selectedBackground
 import tachiyomi.presentation.core.util.shouldExpandFAB
 
 @Composable
@@ -130,8 +132,9 @@ private fun MigrateMangaContent(
         state = lazyListState,
         contentPadding = contentPadding,
     ) {
-        items(state.titles) { manga ->
+        itemsIndexed(state.titles) { index, manga ->
             MigrateMangaItem(
+                position = groupPosition(index, state.titles.size),
                 manga = manga,
                 isSelected = manga.id in state.selection,
                 onClickItem = onClickItem,
@@ -143,6 +146,7 @@ private fun MigrateMangaContent(
 
 @Composable
 private fun MigrateMangaItem(
+    position: GroupPosition,
     manga: Manga,
     isSelected: Boolean,
     onClickItem: (Manga) -> Unit,
@@ -150,7 +154,9 @@ private fun MigrateMangaItem(
     modifier: Modifier = Modifier,
 ) {
     BaseMangaListItem(
-        modifier = modifier.selectedBackground(isSelected),
+        modifier = modifier,
+        position = position,
+        isSelected = isSelected,
         manga = manga,
         onClickItem = { onClickItem(manga) },
         onClickCover = { onClickCover(manga) },

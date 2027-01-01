@@ -8,14 +8,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ElevatedCard
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SmallExtendedFloatingActionButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -29,7 +27,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastForEachIndexed
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -67,9 +64,13 @@ import tachiyomi.domain.source.model.legacyLang
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.FastScrollLazyColumn
+import tachiyomi.presentation.core.components.GroupPosition
+import tachiyomi.presentation.core.components.ListGroupHeader
 import tachiyomi.presentation.core.components.Pill
+import tachiyomi.presentation.core.components.groupPadding
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.components.material.padding
+import tachiyomi.presentation.core.components.shape
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.LoadingScreen
 import tachiyomi.presentation.core.util.shouldExpandFAB
@@ -177,7 +178,7 @@ fun MigrationConfigScreen(mangaIds: List<Long>) {
                 if (sources.isNotEmpty()) {
                     val headerPrefix = if (selectedSourceList) "selected" else "available"
                     item("$headerPrefix-header") {
-                        Text(
+                        ListGroupHeader(
                             text = stringResource(
                                 resource = if (selectedSourceList) {
                                     MR.strings.migrationConfigScreen_selectedHeader
@@ -185,10 +186,7 @@ fun MigrationConfigScreen(mangaIds: List<Long>) {
                                     MR.strings.migrationConfigScreen_availableHeader
                                 },
                             ),
-                            style = MaterialTheme.typography.bodyMedium,
-                            modifier = Modifier
-                                .padding(MaterialTheme.padding.medium)
-                                .animateItem(),
+                            modifier = Modifier.animateItem(),
                         )
                     }
                 }
@@ -234,22 +232,19 @@ private fun LazyItemScope.SourceItemContainer(
     key: (MigrationSource) -> Any,
     onClick: () -> Unit,
 ) {
-    val shape = remember(firstItem, lastItem) {
-        val top = if (firstItem) 12.dp else 0.dp
-        val bottom = if (lastItem) 12.dp else 0.dp
-        RoundedCornerShape(top, top, bottom, bottom)
-    }
+    val position = GroupPosition(isStart = firstItem, isEnd = lastItem)
 
     ReorderableItem(
         state = state,
         key = key(source),
         enabled = dragEnabled,
     ) { _ ->
-        ElevatedCard(
-            shape = shape,
+        Surface(
             modifier = Modifier
-                .padding(horizontal = MaterialTheme.padding.medium)
-                .animateItem(),
+                .animateItem()
+                .groupPadding(position),
+            shape = position.shape(),
+            color = MaterialTheme.colorScheme.surfaceContainerHighest,
         ) {
             SourceItem(
                 source = source,
@@ -259,10 +254,6 @@ private fun LazyItemScope.SourceItemContainer(
                 onClick = onClick,
             )
         }
-    }
-
-    if (!lastItem) {
-        HorizontalDivider(modifier = Modifier.padding(horizontal = MaterialTheme.padding.medium))
     }
 }
 

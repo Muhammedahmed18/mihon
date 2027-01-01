@@ -3,7 +3,9 @@ package eu.kanade.presentation.library.components
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -11,6 +13,7 @@ import eu.kanade.tachiyomi.ui.library.LibraryItem
 import tachiyomi.domain.library.model.LibraryManga
 import tachiyomi.domain.manga.model.MangaCover
 import tachiyomi.presentation.core.components.FastScrollLazyColumn
+import tachiyomi.presentation.core.components.groupPosition
 import tachiyomi.presentation.core.util.plus
 
 @Composable
@@ -38,12 +41,13 @@ internal fun LibraryList(
             }
         }
 
-        items(
+        itemsIndexed(
             items = items,
-            contentType = { "library_list_item" },
-        ) { libraryItem ->
+            contentType = { _, _ -> "library_list_item" },
+        ) { index, libraryItem ->
             val manga = libraryItem.libraryManga.manga
             MangaListItem(
+                position = groupPosition(index, items.size),
                 isSelected = manga.id in selection,
                 title = manga.title,
                 coverData = MangaCover(

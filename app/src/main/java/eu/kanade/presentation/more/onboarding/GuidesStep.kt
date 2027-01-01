@@ -2,20 +2,15 @@ package eu.kanade.presentation.more.onboarding
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import eu.kanade.presentation.theme.TachiyomiPreviewTheme
+import mihon.icons.materialsymbols.MaterialSymbols
+import mihon.icons.materialsymbols.rounded.Explore
+import mihon.icons.materialsymbols.rounded.Save
 import tachiyomi.i18n.MR
-import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
 
 internal class GuidesStep(
@@ -28,30 +23,21 @@ internal class GuidesStep(
     override fun Content() {
         val handler = LocalUriHandler.current
 
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
-        ) {
-            Text(stringResource(MR.strings.onboarding_guides_new_user, stringResource(MR.strings.app_name)))
-            Button(
-                modifier = Modifier.fillMaxWidth(),
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            OnboardingCard(
+                icon = MaterialSymbols.Rounded.Explore,
+                text = stringResource(MR.strings.onboarding_guides_new_user, stringResource(MR.strings.app_name)),
+                buttonText = stringResource(MR.strings.getting_started_guide),
                 onClick = { handler.openUri(GETTING_STARTED_URL) },
-            ) {
-                Text(stringResource(MR.strings.getting_started_guide))
-            }
-
-            HorizontalDivider(
-                modifier = Modifier.padding(vertical = 8.dp),
-                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                primary = false,
             )
-
-            Text(stringResource(MR.strings.onboarding_guides_returning_user, stringResource(MR.strings.app_name)))
-            Button(
-                modifier = Modifier.fillMaxWidth(),
+            OnboardingCard(
+                icon = MaterialSymbols.Rounded.Save,
+                text = stringResource(MR.strings.onboarding_guides_returning_user, stringResource(MR.strings.app_name)),
+                buttonText = stringResource(MR.strings.pref_restore_backup),
                 onClick = onRestoreBackup,
-            ) {
-                Text(stringResource(MR.strings.pref_restore_backup))
-            }
+                primary = false,
+            )
         }
     }
 }

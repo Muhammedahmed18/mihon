@@ -1,10 +1,17 @@
 package eu.kanade.presentation.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
@@ -12,11 +19,15 @@ import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MediumFlexibleTopAppBar
 import androidx.compose.material3.PlainTooltip
+import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TooltipAnchorPosition
@@ -26,7 +37,6 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.material3.rememberTooltipState
-import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -60,6 +70,7 @@ import mihon.icons.materialsymbols.rounded.Close
 import mihon.icons.materialsymbols.rounded.MoreVert
 import mihon.icons.materialsymbols.rounded.Search
 import tachiyomi.i18n.MR
+import tachiyomi.presentation.core.components.filledActionColors
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.clearFocusOnSoftKeyboardHide
 import tachiyomi.presentation.core.util.runOnEnterKeyPressed
@@ -115,6 +126,7 @@ fun AppBar(
     )
 }
 
+/** With a [scrollBehavior] that isn't pinned the bar is a tall one that collapses as the content scrolls. */
 @Composable
 fun AppBar(
     // Title
@@ -133,36 +145,72 @@ fun AppBar(
 
     scrollBehavior: TopAppBarScrollBehavior? = null,
 ) {
-    Column(
-        modifier = modifier,
-    ) {
+    val navigationButton: @Composable () -> Unit = {
+        if (isActionMode) {
+            NavigationButton(onClick = onCancelActionMode) {
+                Icon(
+                    imageVector = MaterialSymbols.Rounded.Close,
+                    contentDescription = stringResource(MR.strings.action_cancel),
+                )
+            }
+        } else if (navigateUp != null) {
+            NavigationButton(onClick = navigateUp) {
+                UpIcon(navigationIcon = navigationIcon)
+            }
+        }
+    }
+    val title: @Composable () -> Unit = {
+        ProvideTextStyle(LocalTextStyle.current.copy(fontWeight = FontWeight.Medium), titleContent)
+    }
+    val spacedActions: @Composable RowScope.() -> Unit = {
+        Row(
+            modifier = Modifier.padding(end = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            content = actions,
+        )
+    }
+    val colors = TopAppBarDefaults.topAppBarColors(
+        containerColor = backgroundColor ?: if (isActionMode) {
+            MaterialTheme.colorScheme.secondaryContainer
+        } else {
+            MaterialTheme.colorScheme.surfaceContainer
+        },
+        scrolledContainerColor = backgroundColor ?: if (isActionMode) {
+            MaterialTheme.colorScheme.secondaryContainer
+        } else {
+            MaterialTheme.colorScheme.surfaceContainer
+        },
+    )
+
+    if (scrollBehavior == null || scrollBehavior.isPinned) {
         TopAppBar(
-            navigationIcon = {
-                if (isActionMode) {
-                    IconButton(onClick = onCancelActionMode) {
-                        Icon(
-                            imageVector = MaterialSymbols.Rounded.Close,
-                            contentDescription = stringResource(MR.strings.action_cancel),
-                        )
-                    }
-                } else {
-                    navigateUp?.let {
-                        IconButton(onClick = it) {
-                            UpIcon(navigationIcon = navigationIcon)
-                        }
-                    }
-                }
-            },
-            title = titleContent,
-            actions = actions,
-            colors = TopAppBarDefaults.topAppBarColors(
-                containerColor = backgroundColor ?: MaterialTheme.colorScheme.surfaceColorAtElevation(
-                    elevation = if (isActionMode) 3.dp else 0.dp,
-                ),
-            ),
+            title = title,
+            modifier = modifier,
+            navigationIcon = navigationButton,
+            actions = spacedActions,
+            colors = colors,
+            scrollBehavior = scrollBehavior,
+        )
+    } else {
+        MediumFlexibleTopAppBar(
+            title = title,
+            modifier = modifier,
+            navigationIcon = navigationButton,
+            actions = spacedActions,
+            colors = colors,
             scrollBehavior = scrollBehavior,
         )
     }
+}
+
+@Composable
+private fun NavigationButton(onClick: () -> Unit, icon: @Composable () -> Unit) {
+    FilledIconButton(
+        onClick = onClick,
+        modifier = Modifier.padding(start = 8.dp, end = 4.dp),
+        colors = filledActionColors(),
+        content = icon,
+    )
 }
 
 @Composable
@@ -210,7 +258,8 @@ fun AppBarActions(
             state = rememberTooltipState(),
             focusable = false,
         ) {
-            IconButton(
+            FilledIconButton(
+                colors = filledActionColors(),
                 onClick = it.onClick,
                 enabled = it.enabled,
             ) {
@@ -235,7 +284,8 @@ fun AppBarActions(
             state = rememberTooltipState(),
             focusable = false,
         ) {
-            IconButton(
+            FilledIconButton(
+                colors = filledActionColors(),
                 onClick = { showMenu = !showMenu },
             ) {
                 Icon(
@@ -357,7 +407,13 @@ fun SearchToolbar(
                             ),
                         )
                     },
-                    container = {},
+                    container = {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .background(MaterialTheme.colorScheme.surfaceContainerHighest, CircleShape),
+                        )
+                    },
                 ),
             )
         },
@@ -379,7 +435,8 @@ fun SearchToolbar(
                         state = rememberTooltipState(),
                         focusable = false,
                     ) {
-                        IconButton(
+                        FilledIconButton(
+                            colors = filledActionColors(),
                             onClick = onClick,
                         ) {
                             Icon(

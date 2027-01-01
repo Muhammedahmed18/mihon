@@ -8,12 +8,12 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -32,6 +32,8 @@ import mihon.icons.simpleicons.Patreon
 import mihon.icons.simpleicons.SimpleIcons
 import tachiyomi.core.common.Constants
 import tachiyomi.i18n.MR
+import tachiyomi.presentation.core.components.LocalGroupPadding
+import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -41,10 +43,12 @@ fun SupportUsScreen() {
     val uriHandler = LocalUriHandler.current
 
     Scaffold(
+        topBarScrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(),
         topBar = {
             AppBar(
                 title = stringResource(MR.strings.label_support_us),
                 navigateUp = navigator::pop,
+                scrollBehavior = it,
             )
         },
     ) { paddingValues ->
@@ -122,7 +126,7 @@ private fun SupportItem(
     title: String,
     onClick: () -> Unit,
 ) {
-    Card {
+    CompositionLocalProvider(LocalGroupPadding provides 0.dp) {
         TextPreferenceWidget(
             title = title,
             icon = icon,

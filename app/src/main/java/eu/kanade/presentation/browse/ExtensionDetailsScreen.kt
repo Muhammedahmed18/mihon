@@ -4,28 +4,31 @@ import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
 import android.util.DisplayMetrics
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -61,7 +64,11 @@ import mihon.icons.materialsymbols.rounded.Eyeglasses2
 import mihon.icons.materialsymbols.rounded.Settings
 import tachiyomi.domain.source.model.legacyLang
 import tachiyomi.i18n.MR
+import tachiyomi.presentation.core.components.LocalGroupPosition
 import tachiyomi.presentation.core.components.ScrollbarLazyColumn
+import tachiyomi.presentation.core.components.SheetButton
+import tachiyomi.presentation.core.components.SheetButtonDefaults
+import tachiyomi.presentation.core.components.groupPosition
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
@@ -81,6 +88,7 @@ fun ExtensionDetailsScreen(
     val uriHandler = LocalUriHandler.current
 
     Scaffold(
+        topBarScrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(),
         topBar = { scrollBehavior ->
             AppBar(
                 title = stringResource(MR.strings.label_extension_info),
@@ -170,16 +178,18 @@ private fun ExtensionDetails(
             )
         }
 
-        items(
+        itemsIndexed(
             items = sources,
-            key = { it.source.id },
-        ) { source ->
-            SourceSwitchPreference(
-                modifier = Modifier.animateItem(),
-                source = source,
-                onClickSourcePreferences = onClickSourcePreferences,
-                onClickSource = onClickSource,
-            )
+            key = { _, it -> it.source.id },
+        ) { index, source ->
+            CompositionLocalProvider(LocalGroupPosition provides groupPosition(index, sources.size)) {
+                SourceSwitchPreference(
+                    modifier = Modifier.animateItem(),
+                    source = source,
+                    onClickSourcePreferences = onClickSourcePreferences,
+                    onClickSource = onClickSource,
+                )
+            }
         }
     }
     if (showContentWarning && contentWarning != null) {
@@ -246,6 +256,7 @@ private fun DetailsHeader(
         ) {
             ExtensionIcon(
                 modifier = Modifier
+                    .padding(bottom = 12.dp)
                     .size(112.dp),
                 extension = extension,
                 density = DisplayMetrics.DENSITY_XXXHIGH,
@@ -253,14 +264,14 @@ private fun DetailsHeader(
 
             Text(
                 text = extension.name,
-                style = MaterialTheme.typography.headlineSmall,
+                style = MaterialTheme.typography.headlineMediumEmphasized,
                 textAlign = TextAlign.Center,
             )
 
             Text(
                 text = extension.pkgName,
                 textAlign = TextAlign.Center,
-                style = MaterialTheme.typography.bodySmall,
+                style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
@@ -291,10 +302,10 @@ private fun DetailsHeader(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(
-                    horizontal = MaterialTheme.padding.medium,
-                    vertical = MaterialTheme.padding.small,
-                ),
+                .padding(horizontal = 16.dp, vertical = 8.dp)
+                .clip(RoundedCornerShape(20.dp))
+                .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                .padding(vertical = 14.dp),
             horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -328,28 +339,26 @@ private fun DetailsHeader(
         Row(
             modifier = Modifier
                 .padding(horizontal = MaterialTheme.padding.medium)
-                .padding(top = MaterialTheme.padding.small),
+                .padding(top = 4.dp, bottom = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.medium),
         ) {
-            OutlinedButton(
-                modifier = Modifier.weight(1f),
+            SheetButton(
+                text = stringResource(MR.strings.ext_uninstall),
                 onClick = onClickUninstall,
-            ) {
-                Text(stringResource(MR.strings.ext_uninstall))
-            }
+                modifier = Modifier.weight(1f),
+                colors = SheetButtonDefaults.tonalColors(),
+            )
 
             if (onClickAppInfo != null) {
-                Button(
-                    modifier = Modifier.weight(1f),
+                SheetButton(
+                    text = stringResource(MR.strings.ext_app_info),
                     onClick = onClickAppInfo,
-                ) {
-                    Text(stringResource(MR.strings.ext_app_info))
-                }
+                    modifier = Modifier.weight(1f),
+                )
             }
         }
 
         TextPreferenceWidget(
-            modifier = Modifier.padding(horizontal = MaterialTheme.padding.small),
             title = stringResource(MR.strings.pref_incognito_mode),
             subtitle = stringResource(MR.strings.pref_incognito_mode_extension_summary),
             icon = MaterialSymbols.Rounded.Eyeglasses2,
@@ -366,7 +375,7 @@ private fun DetailsHeader(
             },
         )
 
-        HorizontalDivider()
+        Spacer(Modifier.height(8.dp))
     }
 }
 
@@ -392,7 +401,7 @@ private fun InfoText(
         Text(
             text = primaryText,
             textAlign = TextAlign.Center,
-            style = MaterialTheme.typography.titleSmall,
+            style = MaterialTheme.typography.titleMediumEmphasized,
             color = primaryTextColor,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
@@ -402,7 +411,7 @@ private fun InfoText(
             text = secondaryText + if (onClick != null) " ⓘ" else "",
             textAlign = TextAlign.Center,
             style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }

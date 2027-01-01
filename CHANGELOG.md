@@ -64,6 +64,7 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
 - Use less CPU while a page loads in the reader ([@jaebaek](https://github.com/jaebaek)) ([#4450](https://github.com/mihonapp/mihon/pull/4450))
 - Find entries in migration even if their title is in capitals ([@AntsyLich](https://github.com/AntsyLich))
 - Give all bottom sheets a new look, with grouped rows, bigger touch areas and clearer buttons ([@Muhammedahmed18](https://github.com/Muhammedahmed18))
+- Give the rest of the app the same new look, with rounded groups, large titles that shrink as you scroll, clearer buttons and a slimmer bottom bar ([@Muhammedahmed18](https://github.com/Muhammedahmed18))
 
 ### Removed
 - Remove "Custom hardware bitmap threshold" and "Custom display profile" advanced settings ([@wwww-wwww](https://github.com/wwww-wwww)) ([#3786](https://github.com/mihonapp/mihon/pull/3786))

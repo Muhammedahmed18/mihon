@@ -17,7 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ContainedLoadingIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -60,6 +60,7 @@ import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.Badge
 import tachiyomi.presentation.core.components.BadgeGroup
 import tachiyomi.presentation.core.components.FastScrollLazyColumn
+import tachiyomi.presentation.core.components.ShapeIcon
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.components.material.topSmallPaddingValues
@@ -126,10 +127,10 @@ fun MigrationListScreenContent(
                     Modifier
                         .fillMaxWidth()
                         .animateItem()
-                        .padding(
-                            start = MaterialTheme.padding.medium,
-                            end = MaterialTheme.padding.small,
-                        )
+                        .padding(horizontal = 16.dp, vertical = 4.dp)
+                        .clip(RoundedCornerShape(28.dp))
+                        .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                        .padding(start = 8.dp, top = 8.dp, bottom = 8.dp)
                         .height(IntrinsicSize.Min),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
@@ -146,11 +147,13 @@ fun MigrationListScreenContent(
                         onClick = { onItemClick(item.manga) },
                     )
 
-                    Icon(
-                        imageVector = MaterialSymbols.AutoMirroredRounded.ArrowForward,
-                        contentDescription = null,
-                        modifier = Modifier.weight(0.2f),
-                    )
+                    Box(modifier = Modifier.weight(0.25f), contentAlignment = Alignment.Center) {
+                        ShapeIcon(
+                            icon = MaterialSymbols.AutoMirroredRounded.ArrowForward,
+                            size = 32.dp,
+                            iconSize = 20.dp,
+                        )
+                    }
 
                     val result by item.searchResult.collectAsState()
                     MigrationListItemResult(
@@ -189,7 +192,7 @@ fun MigrationListItem(
         modifier = modifier
             .widthIn(max = 150.dp)
             .fillMaxWidth()
-            .clip(MaterialTheme.shapes.small)
+            .clip(RoundedCornerShape(24.dp))
             .clickable(onClick = onClick)
             .padding(4.dp),
     ) {
@@ -200,15 +203,16 @@ fun MigrationListItem(
         ) {
             MangaCover.Book(
                 modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(20.dp),
                 data = manga,
             )
             Box(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(bottomStart = 4.dp, bottomEnd = 4.dp))
+                    .clip(RoundedCornerShape(bottomStart = 20.dp, bottomEnd = 20.dp))
                     .background(
                         Brush.verticalGradient(
                             0f to Color.Transparent,
-                            1f to MaterialTheme.colorScheme.background,
+                            1f to Color(0xD9000000),
                         ),
                     )
                     .fillMaxHeight(0.4f)
@@ -217,14 +221,15 @@ fun MigrationListItem(
             )
             Text(
                 modifier = Modifier
-                    .padding(8.dp)
+                    .padding(12.dp)
                     .align(Alignment.BottomStart),
                 text = manga.title,
                 overflow = TextOverflow.Ellipsis,
                 maxLines = 2,
-                style = MaterialTheme.typography.labelMedium,
+                color = Color.White,
+                style = MaterialTheme.typography.titleSmallEmphasized,
             )
-            BadgeGroup(modifier = Modifier.padding(4.dp)) {
+            BadgeGroup(modifier = Modifier.padding(8.dp)) {
                 Badge(text = "$chapterCount")
             }
         }
@@ -238,7 +243,7 @@ fun MigrationListItem(
                 text = source,
                 overflow = TextOverflow.Ellipsis,
                 maxLines = 1,
-                style = MaterialTheme.typography.titleSmall,
+                style = MaterialTheme.typography.titleMediumEmphasized,
             )
             val formattedLatestChapters = remember(latestChapter) {
                 latestChapter?.let(::formatChapterNumber)
@@ -272,7 +277,7 @@ fun MigrationListItemResult(
                         .aspectRatio(MangaCover.Book.ratio),
                     contentAlignment = Alignment.Center,
                 ) {
-                    CircularProgressIndicator()
+                    ContainedLoadingIndicator()
                 }
             }
             MigratingManga.SearchResult.NotFound -> {
@@ -288,13 +293,13 @@ fun MigrationListItemResult(
                         modifier = Modifier
                             .fillMaxWidth()
                             .aspectRatio(MangaCover.Book.ratio)
-                            .clip(MaterialTheme.shapes.extraSmall),
+                            .clip(RoundedCornerShape(20.dp)),
                         contentScale = ContentScale.Crop,
                     )
                     Text(
                         text = stringResource(MR.strings.migrationListScreen_noMatchFoundText),
                         modifier = Modifier.padding(MaterialTheme.padding.extraSmall),
-                        style = MaterialTheme.typography.titleSmall,
+                        style = MaterialTheme.typography.titleMediumEmphasized,
                     )
                 }
             }

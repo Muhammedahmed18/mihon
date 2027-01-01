@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -14,16 +15,14 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBarDefaults
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.Dp
@@ -31,6 +30,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.Newspaper
+import mihon.presentation.core.util.isCompactHeightWindow
+import tachiyomi.presentation.core.components.ShapeIcon
+import tachiyomi.presentation.core.components.SheetButton
+import tachiyomi.presentation.core.components.SheetButtonDefaults
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.util.secondaryItemAlpha
@@ -50,40 +53,30 @@ fun InfoScreen(
 ) {
     Scaffold(
         bottomBar = {
-            val strokeWidth = Dp.Hairline
-            val borderColor = MaterialTheme.colorScheme.outline
             Column(
                 modifier = Modifier
-                    .background(MaterialTheme.colorScheme.background)
-                    .drawBehind {
-                        drawLine(
-                            borderColor,
-                            Offset(0f, 0f),
-                            Offset(size.width, 0f),
-                            strokeWidth.value,
-                        )
-                    }
+                    .background(MaterialTheme.colorScheme.surfaceContainer)
                     .windowInsetsPadding(NavigationBarDefaults.windowInsets)
                     .padding(
                         horizontal = MaterialTheme.padding.medium,
                         vertical = MaterialTheme.padding.small,
                     ),
             ) {
-                Button(
+                SheetButton(
+                    text = acceptText,
+                    onClick = onAcceptClick,
                     modifier = Modifier.fillMaxWidth(),
                     enabled = canAccept,
-                    onClick = onAcceptClick,
-                ) {
-                    Text(text = acceptText)
-                }
+                )
+                Spacer(Modifier.height(8.dp))
                 if (rejectText != null && onRejectClick != null) {
                     Row(horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.extraSmall)) {
-                        OutlinedButton(
-                            modifier = Modifier.weight(1f),
+                        SheetButton(
+                            text = rejectText,
                             onClick = onRejectClick,
-                        ) {
-                            Text(text = rejectText)
-                        }
+                            modifier = Modifier.weight(1f),
+                            colors = SheetButtonDefaults.tonalColors(),
+                        )
                         rejectAction?.invoke(this)
                     }
                 }
@@ -95,7 +88,7 @@ fun InfoScreen(
             modifier = Modifier
                 .zIndex(2f)
                 .secondaryItemAlpha()
-                .background(MaterialTheme.colorScheme.background)
+                .background(MaterialTheme.colorScheme.surfaceContainer)
                 .fillMaxWidth()
                 .height(paddingValues.calculateTopPadding()),
         )
@@ -105,31 +98,59 @@ fun InfoScreen(
                 .verticalScroll(rememberScrollState())
                 .fillMaxWidth()
                 .padding(paddingValues)
-                .padding(top = 48.dp)
                 .padding(horizontal = MaterialTheme.padding.medium),
         ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                modifier = Modifier
-                    .padding(bottom = MaterialTheme.padding.small)
-                    .size(48.dp),
-                tint = MaterialTheme.colorScheme.primary,
-            )
-            Text(
-                text = headingText,
-                style = MaterialTheme.typography.headlineLarge,
-            )
-            Text(
-                text = subtitleText,
-                modifier = Modifier
-                    .secondaryItemAlpha()
-                    .padding(vertical = MaterialTheme.padding.small),
-                style = MaterialTheme.typography.titleSmall,
-            )
+            // A short window has no room for the large icon above the text
+            if (isCompactHeightWindow()) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.medium),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    HeaderIcon(icon = icon, size = 64.dp, iconSize = 32.dp)
+                    HeaderText(headingText = headingText, subtitleText = subtitleText)
+                }
+            } else {
+                HeaderIcon(
+                    icon = icon,
+                    size = 104.dp,
+                    iconSize = 48.dp,
+                    modifier = Modifier.padding(top = 24.dp, bottom = 20.dp),
+                )
+                HeaderText(headingText = headingText, subtitleText = subtitleText)
+            }
 
             content()
         }
+    }
+}
+
+@Composable
+private fun HeaderIcon(icon: ImageVector, size: Dp, iconSize: Dp, modifier: Modifier = Modifier) {
+    ShapeIcon(
+        icon = icon,
+        modifier = modifier,
+        size = size,
+        iconSize = iconSize,
+        shape = MaterialShapes.Cookie9Sided.toShape(),
+        containerColor = MaterialTheme.colorScheme.primary,
+        contentColor = MaterialTheme.colorScheme.onPrimary,
+    )
+}
+
+@Composable
+private fun HeaderText(headingText: String, subtitleText: String) {
+    Column {
+        Text(
+            text = headingText,
+            style = MaterialTheme.typography.displaySmallEmphasized,
+        )
+        Text(
+            text = subtitleText,
+            modifier = Modifier
+                .secondaryItemAlpha()
+                .padding(vertical = MaterialTheme.padding.small),
+            style = MaterialTheme.typography.bodyLarge,
+        )
     }
 }
 

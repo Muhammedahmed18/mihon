@@ -1,5 +1,6 @@
 package eu.kanade.presentation.manga.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -8,6 +9,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -22,7 +24,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.ColorPainter
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -45,10 +46,12 @@ import mihon.icons.materialsymbols.roundedfilled.Bookmark
 import mihon.icons.materialsymbols.roundedfilled.Circle
 import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.i18n.MR
+import tachiyomi.presentation.core.components.LocalGroupPosition
+import tachiyomi.presentation.core.components.groupPadding
 import tachiyomi.presentation.core.components.material.DISABLED_ALPHA
 import tachiyomi.presentation.core.components.material.SECONDARY_ALPHA
+import tachiyomi.presentation.core.components.shape
 import tachiyomi.presentation.core.i18n.stringResource
-import tachiyomi.presentation.core.util.selectedBackground
 
 @Composable
 fun MangaChapterListItem(
@@ -89,8 +92,16 @@ fun MangaChapterListItem(
         onSwipe = { onChapterSwipe(chapterSwipeEndAction) },
     )
 
+    val containerColor = if (selected) {
+        MaterialTheme.colorScheme.secondaryContainer
+    } else {
+        MaterialTheme.colorScheme.surfaceContainerHighest
+    }
+    val position = LocalGroupPosition.current
     SwipeableActionsBox(
-        modifier = Modifier.clipToBounds(),
+        modifier = Modifier
+            .groupPadding(position)
+            .clip(position.shape()),
         startActions = listOfNotNull(start),
         endActions = listOfNotNull(end),
         swipeThreshold = swipeActionThreshold,
@@ -98,7 +109,7 @@ fun MangaChapterListItem(
     ) {
         Row(
             modifier = modifier
-                .selectedBackground(selected)
+                .background(containerColor)
                 .combinedClickable(
                     onClick = onClick,
                     onLongClick = onLongClick,
@@ -106,7 +117,7 @@ fun MangaChapterListItem(
                 .padding(
                     start = 16.dp,
                     top = if (thumbnail != null) 4.dp else 12.dp,
-                    end = 8.dp,
+                    end = 6.dp,
                     bottom = if (thumbnail != null) 4.dp else 12.dp,
                 ),
         ) {
@@ -121,7 +132,7 @@ fun MangaChapterListItem(
                         .padding(end = 12.dp)
                         .height(60.dp)
                         .aspectRatio(thumbnailRatio)
-                        .clip(MaterialTheme.shapes.extraSmall),
+                        .clip(RoundedCornerShape(12.dp)),
                 )
             }
 
@@ -157,7 +168,7 @@ fun MangaChapterListItem(
                     }
                     Text(
                         text = title,
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = MaterialTheme.typography.titleMediumEmphasized,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         onTextLayout = { textHeight = it.size.height },
@@ -166,7 +177,7 @@ fun MangaChapterListItem(
                 }
 
                 Row {
-                    val subtitleStyle = MaterialTheme.typography.bodySmall
+                    val subtitleStyle = MaterialTheme.typography.bodyMedium
                         .merge(
                             color = LocalContentColor.current
                                 .copy(alpha = if (read) DISABLED_ALPHA else SECONDARY_ALPHA),

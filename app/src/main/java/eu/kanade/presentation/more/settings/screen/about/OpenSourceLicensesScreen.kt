@@ -1,11 +1,15 @@
 package eu.kanade.presentation.more.settings.screen.about
 
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import com.mikepenz.aboutlibraries.ui.compose.LibraryDefaults
 import com.mikepenz.aboutlibraries.ui.compose.android.produceLibraries
 import com.mikepenz.aboutlibraries.ui.compose.m3.LibrariesContainer
+import com.mikepenz.aboutlibraries.ui.compose.m3.style.m3VariantColors
 import com.mikepenz.aboutlibraries.ui.compose.variant.LibraryDetailMode
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.tachiyomi.R
@@ -18,6 +22,7 @@ import tachiyomi.presentation.core.i18n.stringResource
 fun OpenSourceLicensesScreen() {
     val navigator = LocalNavigator.current
     Scaffold(
+        topBarScrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(),
         topBar = { scrollBehavior ->
             AppBar(
                 title = stringResource(MR.strings.licenses),
@@ -32,6 +37,9 @@ fun OpenSourceLicensesScreen() {
             modifier = Modifier
                 .fillMaxSize(),
             contentPadding = contentPadding,
+            variantColors = LibraryDefaults.m3VariantColors(
+                rowBackground = MaterialTheme.colorScheme.surfaceContainer,
+            ),
             detailMode = LibraryDetailMode.Sheet,
         )
     }

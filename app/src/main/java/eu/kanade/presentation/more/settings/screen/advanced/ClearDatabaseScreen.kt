@@ -1,19 +1,21 @@
 package eu.kanade.presentation.more.settings.screen.advanced
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.collectAsState
@@ -57,14 +59,16 @@ import tachiyomi.domain.source.interactor.GetSourcesWithNonLibraryManga
 import tachiyomi.domain.source.model.Source
 import tachiyomi.domain.source.model.SourceWithCount
 import tachiyomi.i18n.MR
+import tachiyomi.presentation.core.components.GroupPosition
+import tachiyomi.presentation.core.components.GroupRow
 import tachiyomi.presentation.core.components.LazyColumnWithAction
+import tachiyomi.presentation.core.components.groupPosition
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.EmptyScreen
 import tachiyomi.presentation.core.screens.LoadingScreen
-import tachiyomi.presentation.core.util.selectedBackground
 
 @Composable
 fun ClearDatabaseScreen() {
@@ -135,6 +139,7 @@ fun ClearDatabaseScreen() {
             }
 
             Scaffold(
+                topBarScrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(),
                 topBar = { scrollBehavior ->
                     AppBar(
                         title = stringResource(MR.strings.pref_clear_database),
@@ -173,8 +178,9 @@ fun ClearDatabaseScreen() {
                         actionEnabled = s.selection.isNotEmpty(),
                         onClickAction = viewModel::showConfirmation,
                     ) {
-                        items(s.items) { sourceWithCount ->
+                        itemsIndexed(s.items) { index, sourceWithCount ->
                             ClearDatabaseItem(
+                                position = groupPosition(index, s.items.size),
                                 source = sourceWithCount.source,
                                 count = sourceWithCount.count,
                                 isSelected = s.selection.contains(sourceWithCount.id),
@@ -190,28 +196,28 @@ fun ClearDatabaseScreen() {
 
 @Composable
 private fun ClearDatabaseItem(
+    position: GroupPosition,
     source: Source,
     count: Long,
     isSelected: Boolean,
     onClickSelect: () -> Unit,
 ) {
-    Row(
-        modifier = Modifier
-            .selectedBackground(isSelected)
-            .clickable(onClick = onClickSelect)
-            .padding(horizontal = 8.dp)
-            .height(56.dp),
-        verticalAlignment = Alignment.CenterVertically,
+    GroupRow(
+        position = position,
+        selected = isSelected,
+        onClick = onClickSelect,
+        contentPadding = PaddingValues(start = 12.dp, end = 4.dp),
+        minHeight = 64.dp,
     ) {
         SourceIcon(source = source)
         Column(
             modifier = Modifier
-                .padding(start = 8.dp)
+                .padding(start = 12.dp)
                 .weight(1f),
         ) {
             Text(
                 text = source.visualName,
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.titleMediumEmphasized,
             )
             Text(text = pluralStringResource(MR.plurals.clear_database_source_item_count, count.toInt(), count))
         }

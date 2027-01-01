@@ -1,17 +1,21 @@
 package eu.kanade.presentation.more.stats
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import dev.icerock.moko.resources.StringResource
 import eu.kanade.presentation.more.stats.components.StatsItem
 import eu.kanade.presentation.more.stats.components.StatsOverviewItem
 import eu.kanade.presentation.more.stats.data.StatsData
@@ -21,7 +25,7 @@ import mihon.icons.materialsymbols.rounded.CollectionsBookmark
 import mihon.icons.materialsymbols.rounded.LocalLibrary
 import mihon.icons.materialsymbols.rounded.Schedule
 import tachiyomi.i18n.MR
-import tachiyomi.presentation.core.components.SectionCard
+import tachiyomi.presentation.core.components.ListGroupHeader
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
 import java.util.Locale
@@ -53,7 +57,7 @@ fun StatsScreenContent(
 }
 
 @Composable
-private fun LazyItemScope.OverviewSection(
+private fun OverviewSection(
     data: StatsData.Overview,
 ) {
     val none = stringResource(MR.strings.none)
@@ -63,35 +67,47 @@ private fun LazyItemScope.OverviewSection(
             .toDuration(DurationUnit.MILLISECONDS)
             .toDurationString(context, fallback = none)
     }
-    SectionCard(MR.strings.label_overview_section) {
-        Row(
-            modifier = Modifier.height(IntrinsicSize.Min),
-        ) {
-            StatsOverviewItem(
-                title = data.libraryMangaCount.toString(),
-                subtitle = stringResource(MR.strings.in_library),
-                icon = MaterialSymbols.Rounded.CollectionsBookmark,
-            )
-            StatsOverviewItem(
-                title = readDurationString,
-                subtitle = stringResource(MR.strings.label_read_duration),
-                icon = MaterialSymbols.Rounded.Schedule,
-            )
-            StatsOverviewItem(
-                title = data.completedMangaCount.toString(),
-                subtitle = stringResource(MR.strings.label_completed_titles),
-                icon = MaterialSymbols.Rounded.LocalLibrary,
-            )
+    StatsSection(MR.strings.label_overview_section) {
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row {
+                StatsOverviewItem(
+                    title = readDurationString,
+                    subtitle = stringResource(MR.strings.label_read_duration),
+                    icon = MaterialSymbols.Rounded.Schedule,
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                    titleStyle = MaterialTheme.typography.displaySmallEmphasized,
+                    iconSize = 40.dp,
+                )
+            }
+            Row(
+                modifier = Modifier.height(IntrinsicSize.Min),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                StatsOverviewItem(
+                    title = data.libraryMangaCount.toString(),
+                    subtitle = stringResource(MR.strings.in_library),
+                    icon = MaterialSymbols.Rounded.CollectionsBookmark,
+                )
+                StatsOverviewItem(
+                    title = data.completedMangaCount.toString(),
+                    subtitle = stringResource(MR.strings.label_completed_titles),
+                    icon = MaterialSymbols.Rounded.LocalLibrary,
+                )
+            }
         }
     }
 }
 
 @Composable
-private fun LazyItemScope.TitlesStats(
+private fun TitlesStats(
     data: StatsData.Titles,
 ) {
-    SectionCard(MR.strings.label_titles_section) {
-        Row {
+    StatsSection(MR.strings.label_titles_section) {
+        Row(
+            modifier = Modifier.height(IntrinsicSize.Min),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
             StatsItem(
                 data.globalUpdateItemCount.toString(),
                 stringResource(MR.strings.label_titles_in_global_update),
@@ -109,11 +125,14 @@ private fun LazyItemScope.TitlesStats(
 }
 
 @Composable
-private fun LazyItemScope.ChapterStats(
+private fun ChapterStats(
     data: StatsData.Chapters,
 ) {
-    SectionCard(MR.strings.chapters) {
-        Row {
+    StatsSection(MR.strings.chapters) {
+        Row(
+            modifier = Modifier.height(IntrinsicSize.Min),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
             StatsItem(
                 data.totalChapterCount.toString(),
                 stringResource(MR.strings.label_total_chapters),
@@ -131,7 +150,7 @@ private fun LazyItemScope.ChapterStats(
 }
 
 @Composable
-private fun LazyItemScope.TrackerStats(
+private fun TrackerStats(
     data: StatsData.Trackers,
 ) {
     val notApplicable = stringResource(MR.strings.not_applicable)
@@ -143,8 +162,11 @@ private fun LazyItemScope.TrackerStats(
             notApplicable
         }
     }
-    SectionCard(MR.strings.label_tracker_section) {
-        Row {
+    StatsSection(MR.strings.label_tracker_section) {
+        Row(
+            modifier = Modifier.height(IntrinsicSize.Min),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
             StatsItem(
                 data.trackedTitleCount.toString(),
                 stringResource(MR.strings.label_tracked_titles),
@@ -158,5 +180,13 @@ private fun LazyItemScope.TrackerStats(
                 stringResource(MR.strings.label_used),
             )
         }
+    }
+}
+
+@Composable
+private fun StatsSection(titleRes: StringResource, content: @Composable () -> Unit) {
+    Column {
+        ListGroupHeader(text = stringResource(titleRes))
+        Box(modifier = Modifier.padding(horizontal = 16.dp)) { content() }
     }
 }

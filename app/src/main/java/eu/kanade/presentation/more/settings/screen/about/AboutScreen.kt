@@ -9,13 +9,15 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.LoadingIndicator
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
@@ -58,6 +60,7 @@ import tachiyomi.domain.release.interactor.GetApplicationRelease
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.LinkIcon
 import tachiyomi.presentation.core.components.ScrollbarLazyColumn
+import tachiyomi.presentation.core.components.groupItem
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.stringResource
 import java.util.Locale
@@ -75,6 +78,7 @@ fun AboutScreen() {
     val is24HourSystem = rememberIs24HourSystem()
 
     Scaffold(
+        topBarScrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(),
         topBar = { scrollBehavior ->
             AppBar(
                 title = stringResource(MR.strings.pref_category_about),
@@ -91,11 +95,11 @@ fun AboutScreen() {
         ) {
             item {
                 LogoHeader(
-                    iconPadding = PaddingValues(vertical = 56.dp),
+                    iconPadding = PaddingValues(vertical = 28.dp),
                 )
             }
 
-            item {
+            groupItem(0, 5) {
                 TextPreferenceWidget(
                     title = stringResource(MR.strings.version),
                     // Keyed on the system 12/24h setting, which can change while the app is backgrounded.
@@ -111,15 +115,12 @@ fun AboutScreen() {
             }
 
             if (updaterEnabled) {
-                item {
+                groupItem(1, 5) {
                     TextPreferenceWidget(
                         title = stringResource(MR.strings.check_for_updates),
                         widget = {
                             AnimatedVisibility(visible = isCheckingUpdates) {
-                                CircularProgressIndicator(
-                                    modifier = Modifier.size(28.dp),
-                                    strokeWidth = 3.dp,
-                                )
+                                LoadingIndicator(Modifier.size(32.dp))
                             }
                         },
                         onPreferenceClick = {
@@ -150,7 +151,7 @@ fun AboutScreen() {
             }
 
             if (!BuildConfig.DEBUG) {
-                item {
+                groupItem(2, 5) {
                     TextPreferenceWidget(
                         title = stringResource(MR.strings.whats_new),
                         onPreferenceClick = { uriHandler.openUri(RELEASE_URL) },
@@ -158,14 +159,14 @@ fun AboutScreen() {
                 }
             }
 
-            item {
+            groupItem(3, 5) {
                 TextPreferenceWidget(
                     title = stringResource(MR.strings.licenses),
                     onPreferenceClick = { navigator.push(OpenSourceLicensesRoute) },
                 )
             }
 
-            item {
+            groupItem(4, 5) {
                 TextPreferenceWidget(
                     title = stringResource(MR.strings.privacy_policy),
                     onPreferenceClick = { uriHandler.openUri("https://mihon.app/privacy/") },
@@ -177,7 +178,7 @@ fun AboutScreen() {
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(vertical = 8.dp),
-                    horizontalArrangement = Arrangement.Center,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
                 ) {
                     LinkIcon(
                         label = stringResource(MR.strings.website),

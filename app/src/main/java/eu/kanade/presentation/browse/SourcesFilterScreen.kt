@@ -2,9 +2,13 @@ package eu.kanade.presentation.browse
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import eu.kanade.presentation.browse.components.BaseSourceItem
@@ -15,6 +19,8 @@ import eu.kanade.tachiyomi.util.system.LocaleHelper
 import tachiyomi.domain.source.model.Source
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.FastScrollLazyColumn
+import tachiyomi.presentation.core.components.LocalGroupPosition
+import tachiyomi.presentation.core.components.groupPosition
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.EmptyScreen
@@ -27,6 +33,7 @@ fun SourcesFilterScreen(
     onClickSource: (Source) -> Unit,
 ) {
     Scaffold(
+        topBarScrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(),
         topBar = { scrollBehavior ->
             AppBar(
                 title = stringResource(MR.strings.label_sources),
@@ -67,25 +74,30 @@ private fun SourcesFilterContent(
                 key = language,
                 contentType = "source-filter-header",
             ) {
-                SourcesFilterHeader(
-                    modifier = Modifier.animateItem(),
-                    language = language,
-                    enabled = enabled,
-                    onClickItem = onClickLanguage,
-                )
+                val rowCount = if (enabled) sources.size + 1 else 1
+                CompositionLocalProvider(LocalGroupPosition provides groupPosition(0, rowCount)) {
+                    SourcesFilterHeader(
+                        modifier = Modifier.animateItem(),
+                        language = language,
+                        enabled = enabled,
+                        onClickItem = onClickLanguage,
+                    )
+                }
             }
             if (enabled) {
-                items(
+                itemsIndexed(
                     items = sources,
-                    key = { "source-filter-${it.key()}" },
-                    contentType = { "source-filter-item" },
-                ) { source ->
-                    SourcesFilterItem(
-                        modifier = Modifier.animateItem(),
-                        source = source,
-                        enabled = "${source.id}" !in state.disabledSources,
-                        onClickItem = onClickSource,
-                    )
+                    key = { _, source -> "source-filter-${source.key()}" },
+                    contentType = { _, _ -> "source-filter-item" },
+                ) { index, source ->
+                    CompositionLocalProvider(LocalGroupPosition provides groupPosition(index + 1, sources.size + 1)) {
+                        SourcesFilterItem(
+                            modifier = Modifier.animateItem(),
+                            source = source,
+                            enabled = "${source.id}" !in state.disabledSources,
+                            onClickItem = onClickSource,
+                        )
+                    }
                 }
             }
         }

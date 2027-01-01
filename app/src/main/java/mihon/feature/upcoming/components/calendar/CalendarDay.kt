@@ -1,11 +1,11 @@
 package mihon.feature.upcoming.components.calendar
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.border
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -14,6 +14,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -34,22 +35,23 @@ fun CalendarDay(
     modifier: Modifier = Modifier,
 ) {
     val today = remember { Clock.System.now().toLocalDate() }
+    val isToday = date == today
+    val backgroundColor = when {
+        isToday -> MaterialTheme.colorScheme.primary
+        events > 0 -> MaterialTheme.colorScheme.secondaryContainer
+        else -> Color.Transparent
+    }
+    val textColor = when {
+        date < today -> MaterialTheme.colorScheme.onBackground.copy(alpha = DISABLED_ALPHA)
+        isToday -> MaterialTheme.colorScheme.onPrimary
+        events > 0 -> MaterialTheme.colorScheme.onSecondaryContainer
+        else -> MaterialTheme.colorScheme.onSurface
+    }
 
     Box(
         modifier = modifier
-            .then(
-                if (today == date) {
-                    Modifier.border(
-                        border = BorderStroke(
-                            width = 1.dp,
-                            color = MaterialTheme.colorScheme.onBackground,
-                        ),
-                        shape = CircleShape,
-                    )
-                } else {
-                    Modifier
-                },
-            )
+            .padding(2.dp)
+            .background(backgroundColor, CircleShape)
             .clip(shape = CircleShape)
             .clickable(onClick = onDayClick)
             .circleLayout(),
@@ -59,11 +61,7 @@ fun CalendarDay(
             text = date.day.toString(),
             textAlign = TextAlign.Center,
             fontSize = 16.sp,
-            color = if (date < today) {
-                MaterialTheme.colorScheme.onBackground.copy(alpha = DISABLED_ALPHA)
-            } else {
-                MaterialTheme.colorScheme.onBackground
-            },
+            color = textColor,
             fontWeight = FontWeight.SemiBold,
         )
         Row(Modifier.offset(y = 12.dp)) {
@@ -72,7 +70,11 @@ fun CalendarDay(
                 CalendarIndicator(
                     index = index,
                     size = 56.dp,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = if (isToday) {
+                        MaterialTheme.colorScheme.onPrimary
+                    } else {
+                        MaterialTheme.colorScheme.primary
+                    },
                 )
             }
         }

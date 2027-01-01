@@ -26,6 +26,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -45,6 +46,8 @@ import eu.kanade.tachiyomi.util.system.isDynamicColorAvailable
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.roundedfilled.CheckCircle
 import tachiyomi.i18n.MR
+import tachiyomi.presentation.core.components.GroupPosition
+import tachiyomi.presentation.core.components.LocalGroupPosition
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.secondaryItemAlpha
@@ -55,15 +58,18 @@ internal fun AppThemePreferenceWidget(
     amoled: Boolean,
     onItemClick: (AppTheme) -> Unit,
 ) {
-    BasePreferenceWidget(
-        subcomponent = {
-            AppThemesList(
-                currentTheme = value,
-                amoled = amoled,
-                onItemClick = onItemClick,
-            )
-        },
-    )
+    val position = LocalGroupPosition.current
+    CompositionLocalProvider(LocalGroupPosition provides position.copy(isStart = false)) {
+        BasePreferenceWidget(
+            subcomponent = {
+                AppThemesList(
+                    currentTheme = value,
+                    amoled = amoled,
+                    onItemClick = onItemClick,
+                )
+            },
+        )
+    }
 }
 
 @Composable
@@ -132,10 +138,10 @@ fun AppThemePreviewItem(
                 } else {
                     DividerDefaults.color
                 },
-                shape = RoundedCornerShape(17.dp),
+                shape = RoundedCornerShape(24.dp),
             )
             .padding(4.dp)
-            .clip(RoundedCornerShape(13.dp))
+            .clip(RoundedCornerShape(20.dp))
             .background(MaterialTheme.colorScheme.background)
             .clickable(onClick = onClick),
     ) {

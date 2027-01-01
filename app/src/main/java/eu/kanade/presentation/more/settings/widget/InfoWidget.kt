@@ -10,6 +10,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.compose.ui.unit.dp
 import eu.kanade.presentation.theme.TachiyomiPreviewTheme
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.Info
@@ -23,7 +24,7 @@ internal fun InfoWidget(text: String) {
     Column(
         modifier = Modifier
             .padding(
-                horizontal = PrefsHorizontalPadding,
+                horizontal = 24.dp,
                 vertical = MaterialTheme.padding.medium,
             )
             .secondaryItemAlpha(),
@@ -35,7 +36,7 @@ internal fun InfoWidget(text: String) {
         )
         Text(
             text = text,
-            style = MaterialTheme.typography.bodySmall,
+            style = MaterialTheme.typography.bodyMedium,
         )
     }
 }

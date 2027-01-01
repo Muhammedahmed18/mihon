@@ -2,18 +2,15 @@ package eu.kanade.presentation.more.settings.widget
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -21,11 +18,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import tachiyomi.i18n.MR
+import tachiyomi.presentation.core.components.GroupPosition
+import tachiyomi.presentation.core.components.GroupRow
 import tachiyomi.presentation.core.components.ScrollbarLazyColumn
+import tachiyomi.presentation.core.components.groupPosition
 import tachiyomi.presentation.core.i18n.stringResource
 
 @Composable
@@ -67,18 +66,20 @@ fun <T> ListPreferenceDialog(
     message: String? = null,
 ) {
     AlertDialog(
+        containerColor = MaterialTheme.colorScheme.surfaceContainer,
         onDismissRequest = onDismissRequest,
-        title = title?.let { { Text(text = it) } },
+        title = title?.let { { Text(text = it, style = MaterialTheme.typography.headlineSmallEmphasized) } },
         text = {
             Column {
                 if (message != null) PreferenceDialogMessage(message)
                 Box(modifier = Modifier.weight(1f, fill = false)) {
                     val state = rememberLazyListState()
                     ScrollbarLazyColumn(state = state) {
-                        entries.forEach { current ->
+                        entries.entries.forEachIndexed { index, current ->
                             val isSelected = value == current.key
                             item {
                                 DialogRow(
+                                    position = groupPosition(index, entries.size),
                                     label = current.value,
                                     isSelected = isSelected,
                                     onSelected = {
@@ -95,7 +96,7 @@ fun <T> ListPreferenceDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismissRequest) {
+            FilledTonalButton(onClick = onDismissRequest) {
                 Text(text = stringResource(MR.strings.action_cancel))
             }
         },
@@ -109,20 +110,17 @@ internal fun PreferenceDialogMessage(message: String) {
 
 @Composable
 private fun DialogRow(
+    position: GroupPosition,
     label: String,
     isSelected: Boolean,
     onSelected: () -> Unit,
 ) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .clip(MaterialTheme.shapes.small)
-            .selectable(
-                selected = isSelected,
-                onClick = { if (!isSelected) onSelected() },
-            )
-            .fillMaxWidth()
-            .minimumInteractiveComponentSize(),
+    GroupRow(
+        position = position,
+        selected = isSelected,
+        onClick = { if (!isSelected) onSelected() },
+        horizontalPadding = 0.dp,
+        minHeight = 52.dp,
     ) {
         RadioButton(
             selected = isSelected,
@@ -131,7 +129,7 @@ private fun DialogRow(
         Text(
             text = label,
             style = MaterialTheme.typography.bodyLarge.merge(),
-            modifier = Modifier.padding(start = 24.dp),
+            modifier = Modifier.padding(start = 14.dp),
         )
     }
 }

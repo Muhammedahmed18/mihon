@@ -13,6 +13,8 @@ import eu.kanade.presentation.library.components.MangaListItem
 import kotlinx.coroutines.flow.StateFlow
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.domain.manga.model.MangaCover
+import tachiyomi.presentation.core.components.GroupPosition
+import tachiyomi.presentation.core.components.groupPosition
 import tachiyomi.presentation.core.util.plus
 
 @Composable
@@ -34,6 +36,7 @@ fun BrowseSourceList(
         items(count = mangaList.itemCount) { index ->
             val manga by mangaList[index]?.collectAsState() ?: return@items
             BrowseSourceListItem(
+                position = groupPosition(index, mangaList.itemCount),
                 manga = manga,
                 onClick = { onMangaClick(manga) },
                 onLongClick = { onMangaLongClick(manga) },
@@ -51,10 +54,12 @@ fun BrowseSourceList(
 @Composable
 private fun BrowseSourceListItem(
     manga: Manga,
+    position: GroupPosition,
     onClick: () -> Unit = {},
     onLongClick: () -> Unit = onClick,
 ) {
     MangaListItem(
+        position = position,
         title = manga.title,
         coverData = MangaCover(
             mangaId = manga.id,

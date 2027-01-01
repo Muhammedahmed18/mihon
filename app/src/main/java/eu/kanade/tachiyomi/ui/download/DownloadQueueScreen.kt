@@ -1,17 +1,17 @@
 package eu.kanade.tachiyomi.ui.download
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SmallExtendedFloatingActionButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.animateFloatingActionButton
-import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -27,7 +27,6 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.presentation.components.AppBar
@@ -41,7 +40,6 @@ import mihon.icons.materialsymbols.automirroredrounded.Sort
 import mihon.icons.materialsymbols.roundedfilled.Pause
 import mihon.icons.materialsymbols.roundedfilled.PlayArrow
 import tachiyomi.i18n.MR
-import tachiyomi.presentation.core.components.Pill
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.EmptyScreen
@@ -55,7 +53,7 @@ fun DownloadQueueScreen() {
         derivedStateOf { downloadList.sumOf { it.downloads.size } }
     }
 
-    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior(rememberTopAppBarState())
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     var fabExpanded by remember { mutableStateOf(true) }
     val nestedScrollConnection = remember {
         // All this lines just for fab state :/
@@ -91,14 +89,17 @@ fun DownloadQueueScreen() {
                             overflow = TextOverflow.Ellipsis,
                         )
                         if (downloadCount > 0) {
-                            val pillAlpha = if (isSystemInDarkTheme()) 0.12f else 0.08f
-                            Pill(
-                                text = "$downloadCount",
-                                modifier = Modifier.padding(start = 4.dp),
-                                color = MaterialTheme.colorScheme.onBackground
-                                    .copy(alpha = pillAlpha),
-                                fontSize = 14.sp,
-                            )
+                            Surface(
+                                modifier = Modifier.padding(start = 10.dp),
+                                shape = CircleShape,
+                                color = MaterialTheme.colorScheme.primary,
+                            ) {
+                                Text(
+                                    text = "$downloadCount",
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 3.dp),
+                                    style = MaterialTheme.typography.titleMedium,
+                                )
+                            }
                         }
                     }
                 },
@@ -184,6 +185,8 @@ fun DownloadQueueScreen() {
         floatingActionButton = {
             val isRunning by viewModel.isDownloaderRunning.collectAsStateWithLifecycle()
             SmallExtendedFloatingActionButton(
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary,
                 text = {
                     val id = if (isRunning) {
                         MR.strings.action_pause
