@@ -36,6 +36,7 @@ import tachiyomi.presentation.core.components.SheetButton
 import tachiyomi.presentation.core.components.SheetButtonDefaults
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.components.material.padding
+import tachiyomi.presentation.core.theme.screenBackground
 import tachiyomi.presentation.core.util.secondaryItemAlpha
 
 @Composable
@@ -55,7 +56,7 @@ fun InfoScreen(
         bottomBar = {
             Column(
                 modifier = Modifier
-                    .background(MaterialTheme.colorScheme.surfaceContainer)
+                    .background(MaterialTheme.colorScheme.screenBackground)
                     .windowInsetsPadding(NavigationBarDefaults.windowInsets)
                     .padding(
                         horizontal = MaterialTheme.padding.medium,
@@ -88,7 +89,7 @@ fun InfoScreen(
             modifier = Modifier
                 .zIndex(2f)
                 .secondaryItemAlpha()
-                .background(MaterialTheme.colorScheme.surfaceContainer)
+                .background(MaterialTheme.colorScheme.screenBackground)
                 .fillMaxWidth()
                 .height(paddingValues.calculateTopPadding()),
         )

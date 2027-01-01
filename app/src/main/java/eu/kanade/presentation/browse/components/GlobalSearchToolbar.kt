@@ -29,6 +29,7 @@ import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.ConnectedButton
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.screenBackground
 
 @Composable
 fun GlobalSearchToolbar(
@@ -45,7 +46,7 @@ fun GlobalSearchToolbar(
     onToggleResults: () -> Unit,
     scrollBehavior: TopAppBarScrollBehavior,
 ) {
-    Column(modifier = Modifier.background(MaterialTheme.colorScheme.surfaceContainer)) {
+    Column(modifier = Modifier.background(MaterialTheme.colorScheme.screenBackground)) {
         Box {
             SearchToolbar(
                 searchQuery = searchQuery,

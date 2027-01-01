@@ -65,6 +65,7 @@ import tachiyomi.presentation.core.components.groupPosition
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.components.shape
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.screenBackground
 
 @Composable
 fun DownloadQueueList(
@@ -284,7 +285,7 @@ private fun ReorderableCollectionItemScope.DownloadQueueHeader(
 ) {
     Surface(
         modifier = Modifier.padding(top = MaterialTheme.padding.small),
-        color = MaterialTheme.colorScheme.surfaceContainer,
+        color = MaterialTheme.colorScheme.screenBackground,
         shadowElevation = listItemElevation(isDragging),
     ) {
         Row(

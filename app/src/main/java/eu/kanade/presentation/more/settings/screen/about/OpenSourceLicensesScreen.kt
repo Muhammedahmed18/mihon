@@ -17,6 +17,7 @@ import mihon.core.navigation.LocalNavigator
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.screenBackground
 
 @Composable
 fun OpenSourceLicensesScreen() {
@@ -38,7 +39,7 @@ fun OpenSourceLicensesScreen() {
                 .fillMaxSize(),
             contentPadding = contentPadding,
             variantColors = LibraryDefaults.m3VariantColors(
-                rowBackground = MaterialTheme.colorScheme.surfaceContainer,
+                rowBackground = MaterialTheme.colorScheme.screenBackground,
             ),
             detailMode = LibraryDetailMode.Sheet,
         )

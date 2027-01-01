@@ -53,6 +53,7 @@ import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.LoadingScreen
+import tachiyomi.presentation.core.theme.screenBackground
 import tachiyomi.source.local.LocalSource
 
 @Composable
@@ -114,7 +115,7 @@ fun BrowseSourceScreen(
         topBar = {
             Column(
                 modifier = Modifier
-                    .background(MaterialTheme.colorScheme.surfaceContainer)
+                    .background(MaterialTheme.colorScheme.screenBackground)
                     .pointerInput(Unit) {},
             ) {
                 BrowseSourceToolbar(

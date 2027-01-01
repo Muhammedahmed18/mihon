@@ -62,6 +62,7 @@ import tachiyomi.presentation.core.components.groupPosition
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.EmptyScreen
+import tachiyomi.presentation.core.theme.screenBackground
 import tachiyomi.presentation.core.util.runOnEnterKeyPressed
 
 @Composable
@@ -97,7 +98,7 @@ fun SettingsSearchScreen() {
             Column {
                 TopAppBar(
                     colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                        containerColor = MaterialTheme.colorScheme.screenBackground,
                     ),
                     navigationIcon = {
                         if (LocalBackButtonVisibility.current) {
