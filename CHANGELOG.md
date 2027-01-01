@@ -46,6 +46,7 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
 - Look up an entry on a tracker by the ID its source gives instead of its title, and find duplicates by that ID ([@AntsyLich](https://github.com/AntsyLich))
 - Use the other titles of an entry in the duplicate check ([@AntsyLich](https://github.com/AntsyLich))
 - Use the other titles of an entry in migration ([@AntsyLich](https://github.com/AntsyLich))
+- Add a "Hide split chapters" switch to the chapter filters, which hides parts like 10.1 to 10.4 when chapter 10 is listed too ([@Muhammedahmed18](https://github.com/Muhammedahmed18))
 
 ### Changed
 - Use a new decoder for images Android can't decode itself, like AVIF, JPEG XL and HEIF, and support JPEG 2000 images ([@wwww-wwww](https://github.com/wwww-wwww)) ([#3786](https://github.com/mihonapp/mihon/pull/3786))

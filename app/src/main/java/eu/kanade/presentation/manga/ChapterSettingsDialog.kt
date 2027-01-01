@@ -47,6 +47,7 @@ fun ChapterSettingsDialog(
     onDownloadFilterChanged: (TriState) -> Unit,
     onUnreadFilterChanged: (TriState) -> Unit,
     onBookmarkedFilterChanged: (TriState) -> Unit,
+    onHideSplitChaptersChanged: (Boolean) -> Unit,
     scanlatorFilterActive: Boolean,
     onScanlatorFilterClicked: (() -> Unit),
     onSortModeChanged: (Long) -> Unit,
@@ -102,6 +103,8 @@ fun ChapterSettingsDialog(
                         onUnreadFilterChanged = onUnreadFilterChanged,
                         bookmarkedFilter = manga?.bookmarkedFilter ?: TriState.DISABLED,
                         onBookmarkedFilterChanged = onBookmarkedFilterChanged,
+                        hideSplitChapters = manga?.hideSplitChapters == true,
+                        onHideSplitChaptersChanged = onHideSplitChaptersChanged,
                         scanlatorFilterActive = scanlatorFilterActive,
                         onScanlatorFilterClicked = onScanlatorFilterClicked,
                     )
@@ -134,6 +137,8 @@ private fun ColumnScope.FilterPage(
     onUnreadFilterChanged: (TriState) -> Unit,
     bookmarkedFilter: TriState,
     onBookmarkedFilterChanged: (TriState) -> Unit,
+    hideSplitChapters: Boolean,
+    onHideSplitChaptersChanged: (Boolean) -> Unit,
     scanlatorFilterActive: Boolean,
     onScanlatorFilterClicked: (() -> Unit),
 ) {
@@ -152,6 +157,12 @@ private fun ColumnScope.FilterPage(
             label = stringResource(MR.strings.action_filter_bookmarked),
             state = bookmarkedFilter,
             onClick = onBookmarkedFilterChanged,
+        )
+        SwitchItem(
+            label = stringResource(MR.strings.hide_split_chapters),
+            checked = hideSplitChapters,
+            supportingText = stringResource(MR.strings.hide_split_chapters_summary),
+            onClick = { onHideSplitChaptersChanged(!hideSplitChapters) },
         )
         ScanlatorFilterItem(
             active = scanlatorFilterActive,

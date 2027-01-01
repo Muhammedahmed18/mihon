@@ -166,6 +166,11 @@ class LibraryPreferences(
         Manga.SHOW_ALL,
     )
 
+    val hideSplitChapters: Preference<Long> = preferenceStore.getLong(
+        "default_chapter_hide_split",
+        Manga.SHOW_ALL,
+    )
+
     // and upload date
     val sortChapterBySourceOrNumber: Preference<Long> = preferenceStore.getLong(
         "default_chapter_sort_by_source_or_number",
@@ -188,6 +193,7 @@ class LibraryPreferences(
         filterChapterByRead.set(manga.unreadFilterRaw)
         filterChapterByDownloaded.set(manga.downloadedFilterRaw)
         filterChapterByBookmarked.set(manga.bookmarkedFilterRaw)
+        hideSplitChapters.set(manga.chapterFlags and Manga.CHAPTER_HIDE_SPLIT)
         sortChapterBySourceOrNumber.set(manga.sorting)
         displayChapterByNameOrNumber.set(manga.displayMode)
         sortChapterByAscendingOrDescending.set(

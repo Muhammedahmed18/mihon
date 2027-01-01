@@ -806,6 +806,8 @@
     <string name="show_title">Source title</string>
     <string name="show_chapter_number">Chapter number</string>
     <string name="show_chapter_thumbnail">Chapter thumbnail</string>
+    <string name="hide_split_chapters">Hide split chapters</string>
+    <string name="hide_split_chapters_summary">Hides parts like 10.1 to 10.4 when chapter 10 is listed</string>
     <string name="sort_by_source">By source</string>
     <string name="sort_by_number">By chapter number</string>
     <string name="sort_by_upload_date">By upload date</string>

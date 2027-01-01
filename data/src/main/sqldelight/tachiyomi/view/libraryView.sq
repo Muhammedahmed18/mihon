@@ -43,6 +43,7 @@ LEFT JOIN (
         WHERE EC.id = chapter.id
         AND S.value NOT IN (SELECT scanlator FROM excluded_scanlator ES WHERE ES.manga_id = EC.manga_id)
     )
+    AND chapter.id NOT IN (SELECT id FROM hiddenSplitChapterView)
     AND chapter.manga_id IN (SELECT id FROM manga WHERE user_favorite_at IS NOT NULL)
     GROUP BY chapter.manga_id
 ) AS C

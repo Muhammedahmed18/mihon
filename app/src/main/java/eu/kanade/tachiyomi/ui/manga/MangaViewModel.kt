@@ -219,7 +219,7 @@ class MangaViewModel(
         flow {
             // So an entry outside the library isn't shown with its old chapter settings first
             defaultChapterFlagsJob.join()
-            emitAll(getMangaAndChapters.subscribe(mangaId, applyScanlatorFilter = true))
+            emitAll(getMangaAndChapters.subscribe(mangaId, excludeHidden = true))
         }
             .distinctUntilChanged(),
         downloadCache.changes.pausedWhileUnsubscribed(),
@@ -938,6 +938,16 @@ class MangaViewModel(
 
         appScope.launch {
             setMangaChapterFlags.awaitSetBookmarkFilter(manga, flag)
+        }
+    }
+
+    fun setHideSplitChapters(hide: Boolean) {
+        val manga = successState?.manga ?: return
+        appScope.launch {
+            setMangaChapterFlags.awaitSetHideSplitChapters(
+                manga = manga,
+                flag = if (hide) Manga.CHAPTER_HIDE_SPLIT else 0L,
+            )
         }
     }
 

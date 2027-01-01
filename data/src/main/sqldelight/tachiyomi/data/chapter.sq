@@ -53,7 +53,11 @@ SELECT
 FROM chapter C
 WHERE C.manga_id = :mangaId
 AND (
-    :applyScanlatorFilter = 0
+    :excludeHidden = 0
+    OR C.id NOT IN (SELECT id FROM hiddenSplitChapterView WHERE mangaId = :mangaId)
+)
+AND (
+    :excludeHidden = 0
     OR NOT EXISTS (SELECT 1 FROM excluded_scanlator WHERE manga_id = :mangaId)
     -- A chapter without scanlators is excluded through the empty name
     OR EXISTS (

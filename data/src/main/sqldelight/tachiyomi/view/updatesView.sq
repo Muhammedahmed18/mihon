@@ -30,6 +30,7 @@ FROM manga JOIN chapter
 ON manga.id = chapter.manga_id
 WHERE user_favorite_at IS NOT NULL
 AND state_date_fetch > user_favorite_at
+AND chapter.id NOT IN (SELECT id FROM hiddenSplitChapterView)
 ORDER BY state_date_fetch DESC;
 
 getRecentUpdatesWithFilters:

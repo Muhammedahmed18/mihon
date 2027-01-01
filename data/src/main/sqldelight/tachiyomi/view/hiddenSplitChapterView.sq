@@ -1,0 +1,29 @@
+CREATE VIEW hiddenSplitChapterView AS
+SELECT
+    chapter.id AS id,
+    chapter.manga_id AS mangaId
+-- CROSS JOIN keeps manga first, so only the chapters of entries that hide them are read
+FROM manga CROSS JOIN chapter
+ON chapter.manga_id = manga.id
+-- Manga.CHAPTER_HIDE_SPLIT
+WHERE (manga.user_chapter_flags & 4194304) != 0
+-- .1 to .4, where a letter without decimals stands for them too, as in ChapterRecognition.toDouble
+AND (
+    round((CAST(chapter.remote_number AS REAL) - CAST(chapter.remote_number AS INTEGER)) * 1000) IN (100, 200, 300, 400)
+    OR (chapter.remote_number GLOB '*[0-9][a-d]' AND chapter.remote_number NOT GLOB '*.*')
+)
+-- The parts stay when they are the only way to read the chapter
+AND EXISTS (
+    SELECT 1
+    FROM chapter WC
+    WHERE WC.manga_id = chapter.manga_id
+    AND WC.remote_number NOT GLOB '*[a-z]'
+    AND CAST(WC.remote_number AS REAL) = CAST(chapter.remote_number AS INTEGER)
+    AND EXISTS (
+        SELECT 1
+        FROM chapter EC
+        JOIN json_each(iif(json_array_length(EC.remote_scanlators) = 0, '[""]', EC.remote_scanlators)) S
+        WHERE EC.id = WC.id
+        AND S.value NOT IN (SELECT scanlator FROM excluded_scanlator ES WHERE ES.manga_id = EC.manga_id)
+    )
+);

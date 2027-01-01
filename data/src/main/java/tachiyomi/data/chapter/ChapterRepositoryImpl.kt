@@ -111,11 +111,11 @@ class ChapterRepositoryImpl(
         }
     }
 
-    override suspend fun getChapterByMangaId(mangaId: Long, applyScanlatorFilter: Boolean): List<Chapter> {
+    override suspend fun getChapterByMangaId(mangaId: Long, excludeHidden: Boolean): List<Chapter> {
         return database.chapterQueries
             .getChaptersByMangaId(
                 mangaId = mangaId,
-                applyScanlatorFilter = applyScanlatorFilter.toLong(),
+                excludeHidden = excludeHidden.toLong(),
                 mapper = ::mapChapter,
             )
             .awaitAsList()
@@ -163,11 +163,11 @@ class ChapterRepositoryImpl(
             .awaitAsOneOrNull()
     }
 
-    override suspend fun getChapterByMangaIdAsFlow(mangaId: Long, applyScanlatorFilter: Boolean): Flow<List<Chapter>> {
+    override suspend fun getChapterByMangaIdAsFlow(mangaId: Long, excludeHidden: Boolean): Flow<List<Chapter>> {
         return database.chapterQueries
             .getChaptersByMangaId(
                 mangaId = mangaId,
-                applyScanlatorFilter = applyScanlatorFilter.toLong(),
+                excludeHidden = excludeHidden.toLong(),
                 mapper = ::mapChapter,
             )
             .subscribeToList()

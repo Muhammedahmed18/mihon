@@ -18,7 +18,10 @@ interface ChapterRepository {
         updated: List<ChapterRemoteUpdate>,
     ): List<Chapter>
 
-    suspend fun getChapterByMangaId(mangaId: Long, applyScanlatorFilter: Boolean = false): List<Chapter>
+    /**
+     * @param excludeHidden leaves out the chapters of excluded scanlators and the split chapters the entry hides.
+     */
+    suspend fun getChapterByMangaId(mangaId: Long, excludeHidden: Boolean = false): List<Chapter>
 
     suspend fun getChaptersByMangaIds(mangaIds: List<Long>): Map<Long, List<Chapter>>
 
@@ -32,7 +35,7 @@ interface ChapterRepository {
 
     suspend fun getChapterById(id: Long): Chapter?
 
-    suspend fun getChapterByMangaIdAsFlow(mangaId: Long, applyScanlatorFilter: Boolean = false): Flow<List<Chapter>>
+    suspend fun getChapterByMangaIdAsFlow(mangaId: Long, excludeHidden: Boolean = false): Flow<List<Chapter>>
 
     suspend fun getChapterByUrlAndMangaId(url: String, mangaId: Long): Chapter?
 }
